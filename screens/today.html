@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>오늘 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  /* todo card — 좌측 카테고리 stripe + 본문 */
+  .todo-card {
+    position: relative; overflow: hidden;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 13px 14px 13px 20px;
+    display: flex; align-items: center; gap: 12px;
+    transition: background .15s;
+  }
+  .todo-card::before {
+    content: ''; position: absolute;
+    left: 0; top: 10px; bottom: 10px; width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--cat-color, var(--text-quaternary));
+  }
+  .todo-card .todo-body { flex: 1; min-width: 0; }
+  .todo-title {
+    font-size: 15px; font-weight: 600; line-height: 1.35;
+    color: var(--text-primary); letter-spacing: -0.012em;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .todo-meta {
+    font-size: 12px; font-weight: 500; line-height: 1.4;
+    color: var(--text-secondary); margin-top: 3px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .todo-meta .meta-cat { color: var(--text-primary); font-weight: 600; }
+  .todo-meta .meta-bell { color: var(--accent-blue); font-weight: 600; }
+
+  .todo-card.done .todo-title { color: var(--text-tertiary); text-decoration: line-through; }
+  .todo-card.done .todo-meta { color: var(--text-tertiary); }
+  .todo-card.done::before { background: var(--text-quaternary); }
+  .todo-card.done .play-btn { display: none; }
+
+  .play-btn {
+    width: 28px; height: 28px; border-radius: 999px;
+    background: var(--accent); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; border: 0;
+  }
+  .play-btn .icon {
+    background: var(--bg);
+    width: 12px; height: 12px;
+  }
+  .play-btn:active { transform: scale(0.92); }
+
+  /* 섹션 라벨 — 영문 캡션 톤 */
+  .sec-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--text-secondary); text-transform: uppercase;
+  }
+  .sec-label .ko {
+    margin-left: 6px; font-size: 11px; font-weight: 600;
+    color: var(--text-tertiary); letter-spacing: -0.005em;
+    text-transform: none;
+  }
+  .sec-count {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-tertiary); font-variant-numeric: tabular-nums;
+  }
+
+  .add-todo-btn {
+    height: 48px; border-radius: 14px;
+    background: transparent; color: var(--text-secondary);
+    border: 1.5px dashed var(--surface-3);
+    font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%;
+  }
+  .add-todo-btn:active { background: var(--surface); }
+
+  /* 우측 타임 트래커 */
+  .tracker-card {
+    background: var(--surface); border-radius: 14px;
+    padding: 12px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+    overflow-y: auto;
+  }
+  .tt-row {
+    display: grid;
+    grid-template-columns: 18px repeat(6, 1fr);
+    gap: 2px;
+    align-items: center;
+    height: 12px;
+  }
+  .tt-row .tt-label {
+    font-size: 9px; font-weight: 500;
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+    text-align: right; padding-right: 2px;
+  }
+  .tt-cell { height: 8px; border-radius: 2px; background: var(--surface-2); }
+
+  /* 헤더 부분 — 큰 날짜 */
+  .day-header {
+    padding: 4px 20px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .day-stack { display: flex; flex-direction: column; gap: 2px; }
+  .day-title {
+    font-size: 26px; font-weight: 800; letter-spacing: -0.024em;
+    color: var(--text-primary);
+  }
+  .day-title .dim { color: var(--text-tertiary); font-weight: 700; margin-left: 6px; font-size: 22px; }
+  .day-sub {
+    font-size: 13px; color: var(--text-secondary); font-weight: 500;
+  }
+  .day-sub .total { color: var(--text-primary); font-weight: 700; }
+  .nav-arrow {
+    width: 32px; height: 32px; border-radius: 999px;
+    background: var(--surface);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-secondary);
+  }
+
+  /* 하단 시작 버튼 */
+  .start-zone {
+    padding: 8px 0 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    flex-shrink: 0;
+  }
+  .start-btn {
+    width: 56px; height: 56px; border-radius: 999px;
+    background: var(--accent); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; box-shadow: 0 4px 16px rgba(26,31,39,0.20);
+  }
+  .start-btn .icon { background: var(--bg); }
+  .start-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root">
+
+  <!-- 상태바 -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="sb-right">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><path d="M3.5 7.5h2v3h-2zM7 5.5h2v5h-2zM10.5 3h2v7.5h-2zM14 0.5h2v10h-2z" fill="currentColor"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M8 2.5c2 0 3.7.7 5 2l-1.4 1.4A5 5 0 0 0 8 4.5a5 5 0 0 0-3.6 1.4L3 4.5C4.3 3.2 6 2.5 8 2.5zm0-3c3 0 5.6 1 7.5 3L14 4c-1.6-1.7-3.7-2.5-6-2.5S3.6 2.3 2 4L0.5 2.5c1.9-2 4.5-3 7.5-3z" fill="currentColor"/></svg>
+      <svg width="26" height="11" viewBox="0 0 26 11" fill="none"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="16" height="7" rx="1.4" fill="currentColor"/><rect x="23" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.4"/></svg>
+    </span>
+  </div>
+
+  <!-- 큰 날짜 헤더 -->
+  <header class="day-header">
+    <div class="day-stack">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span class="day-title">4월 29일<span class="dim">수</span></span>
+      </div>
+      <div class="day-sub">오늘 누적 <span class="total">2시간 13분</span></div>
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button class="nav-arrow"><span class="icon icon-chev-left icon-18"></span></button>
+      <button class="nav-arrow"><span class="icon icon-chev-right icon-18"></span></button>
+    </div>
+  </header>
+
+  <!-- 주 영역 -->
+  <main class="flex-1" style="display: flex; gap: 10px; padding: 0 16px; min-height: 0; flex: 1;">
+
+    <!-- 좌측: 할 일 (60%) -->
+    <section style="flex: 6; min-width: 0; display: flex; flex-direction: column; gap: 8px;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 4px;">
+        <span class="sec-label">To Do<span class="ko">오늘 할 일</span></span>
+        <span class="sec-count">4</span>
+      </div>
+
+      <!-- todo 1 -->
+      <div class="todo-card" style="--cat-color: var(--cat-lavender);">
+        <button class="checkbox" aria-label="완료"></button>
+        <div class="todo-body">
+          <div class="todo-title">수학 함수 30문제</div>
+          <div class="todo-meta"><span class="meta-cat">수학</span> · <span class="meta-bell">19:30</span> · 47분</div>
+        </div>
+        <button class="play-btn" aria-label="타이머 시작"><span class="icon icon-play icon-16"></span></button>
+      </div>
+
+      <!-- todo 2 -->
+      <div class="todo-card" style="--cat-color: var(--cat-mint);">
+        <button class="checkbox" aria-label="완료"></button>
+        <div class="todo-body">
+          <div class="todo-title">영어 단어 20개</div>
+          <div class="todo-meta"><span class="meta-cat">영어</span> · 25분</div>
+        </div>
+        <button class="play-btn" aria-label="타이머 시작"><span class="icon icon-play icon-16"></span></button>
+      </div>
+
+      <!-- todo 3 (완료) -->
+      <div class="todo-card done" style="--cat-color: var(--cat-sky);">
+        <button class="checkbox checked" aria-label="완료">
+          <svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2L4.8 9 10 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="todo-body">
+          <div class="todo-title">국어 문학 작품 3개</div>
+          <div class="todo-meta"><span class="meta-cat">국어</span> · 1시간 1분</div>
+        </div>
+      </div>
+
+      <!-- todo 4 -->
+      <div class="todo-card" style="--cat-color: var(--cat-peach);">
+        <button class="checkbox" aria-label="완료"></button>
+        <div class="todo-body">
+          <div class="todo-title">탐구 한국사 ch.3</div>
+          <div class="todo-meta"><span class="meta-cat">탐구</span> · 0분</div>
+        </div>
+        <button class="play-btn" aria-label="타이머 시작"><span class="icon icon-play icon-16"></span></button>
+      </div>
+
+      <button class="add-todo-btn"><span class="icon icon-plus icon-16"></span>할 일 추가</button>
+    </section>
+
+    <!-- 우측: 타임 트래커 (40%) -->
+    <section style="flex: 4; min-width: 0; display: flex; flex-direction: column; gap: 8px;">
+      <div style="padding: 0 2px 4px;">
+        <span class="sec-label">10min Tracker<span class="ko">타임 트래커</span></span>
+      </div>
+      <div class="tracker-card" style="flex: 1;">
+        <div class="tt-row"><span class="tt-label">06</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">07</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">08</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">09</span>
+          <div class="tt-cell" style="background: var(--cat-mint);"></div>
+          <div class="tt-cell" style="background: var(--cat-mint);"></div>
+          <div class="tt-cell" style="background: var(--cat-mint);"></div>
+          <div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div>
+        </div>
+        <div class="tt-row"><span class="tt-label">10</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">11</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">12</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">13</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">14</span>
+          <div class="tt-cell" style="background: var(--cat-sky);"></div>
+          <div class="tt-cell" style="background: var(--cat-sky);"></div>
+          <div class="tt-cell" style="background: var(--cat-sky);"></div>
+          <div class="tt-cell" style="background: var(--cat-sky);"></div>
+          <div class="tt-cell" style="background: var(--cat-sky);"></div>
+          <div class="tt-cell" style="background: var(--cat-sky);"></div>
+        </div>
+        <div class="tt-row"><span class="tt-label">15</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">16</span>
+          <div class="tt-cell" style="background: var(--cat-lavender);"></div>
+          <div class="tt-cell" style="background: var(--cat-lavender);"></div>
+          <div class="tt-cell" style="background: var(--cat-lavender);"></div>
+          <div class="tt-cell" style="background: var(--cat-lavender);"></div>
+          <div class="tt-cell" style="background: var(--cat-lavender);"></div>
+          <div class="tt-cell"></div>
+        </div>
+        <div class="tt-row"><span class="tt-label">17</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">18</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">19</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">20</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">21</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">22</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        <div class="tt-row"><span class="tt-label">23</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 하단 탭바 -->
+  <nav class="tab-bar">
+    <a class="tab-item active">
+      <span class="icon icon-today-fill tab-icon"></span>
+      <span class="tab-label">오늘</span>
+    </a>
+    <a class="tab-item" href="./friends.html">
+      <span class="icon icon-friends tab-icon"></span>
+      <span class="tab-label">친구</span>
+    </a>
+    <a class="tab-item" href="./timer.html">
+      <span class="icon icon-timer tab-icon"></span>
+      <span class="tab-label">타이머</span>
+    </a>
+    <a class="tab-item" href="./my.html">
+      <span class="icon icon-my tab-icon"></span>
+      <span class="tab-label">마이</span>
+    </a>
+  </nav>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>타이머 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  /* 누적 카드 */
+  .accum-card {
+    margin: 4px 20px 24px;
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 20px 22px;
+  }
+  .accum-label {
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    letter-spacing: 0.02em;
+  }
+  .accum-time {
+    margin-top: 6px;
+    font-size: 36px; font-weight: 800; letter-spacing: -0.024em;
+    color: var(--text-primary); font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .accum-time .unit {
+    font-size: 18px; font-weight: 700; color: var(--text-secondary);
+    margin-left: 2px; margin-right: 8px; letter-spacing: -0.01em;
+  }
+  .accum-bar {
+    margin-top: 16px;
+    display: flex; height: 8px; border-radius: 999px; overflow: hidden;
+    background: var(--surface-2);
+  }
+  .accum-bar > span { display: block; height: 100%; }
+  .accum-legend {
+    margin-top: 12px;
+    display: flex; flex-wrap: wrap; gap: 10px 14px;
+  }
+  .accum-legend .li {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  }
+  .accum-legend .dot { width: 8px; height: 8px; border-radius: 999px; }
+  .accum-legend .val { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+  /* 카테고리 픽커 */
+  .section-h {
+    padding: 0 22px 10px;
+    font-size: 13px; font-weight: 700; color: var(--text-secondary);
+    letter-spacing: -0.005em;
+  }
+  .cat-row {
+    padding: 0 16px 8px;
+    display: flex; gap: 8px; overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .cat-row::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 14px; border-radius: 999px;
+    background: var(--surface);
+    font-size: 13px; font-weight: 700; color: var(--text-primary);
+    letter-spacing: -0.005em;
+    border: 1.5px solid transparent;
+  }
+  .cat-chip .dot { width: 8px; height: 8px; border-radius: 999px; }
+  .cat-chip.selected {
+    background: rgba(200,187,232,0.16);
+    border-color: var(--cat-lavender);
+    color: var(--cat-lavender);
+  }
+
+  /* 할 일 목록 (오늘) */
+  .todo-list { padding: 0 16px; display: flex; flex-direction: column; gap: 6px; }
+  .todo-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px;
+    background: var(--surface);
+    border-radius: 14px;
+    transition: background .15s;
+  }
+  .todo-item:active { background: var(--surface-2); }
+  .todo-item.selected {
+    background: rgba(200,187,232,0.12);
+    box-shadow: inset 0 0 0 1.5px var(--cat-lavender);
+  }
+  .todo-cat-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+  .todo-body { flex: 1; min-width: 0; }
+  .todo-name {
+    font-size: 14px; font-weight: 600; color: var(--text-primary);
+    letter-spacing: -0.01em; line-height: 1.35;
+  }
+  .todo-meta {
+    margin-top: 2px;
+    font-size: 12px; color: var(--text-secondary); font-weight: 500;
+  }
+  .todo-time {
+    font-size: 12px; font-weight: 700; color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* 시작 버튼 (스티키) */
+  .start-cta {
+    position: sticky; bottom: 0;
+    padding: 12px 20px 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, var(--bg) 28%);
+  }
+  .start-cta .btn {
+    width: 100%; height: 56px; border-radius: 16px;
+    background: var(--accent); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
+    border: 0; box-shadow: 0 8px 20px rgba(26,31,39,0.18);
+  }
+  .start-cta .btn .icon { background: var(--bg); }
+
+  /* 헤더 우측 통계 버튼 */
+  .stats-btn {
+    width: 36px; height: 36px; border-radius: 999px;
+    background: var(--surface);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-primary);
+  }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root">
+
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="sb-right">
+      <svg width="17" height="11" viewBox="0 0 17 11"><path d="M3.5 7.5h2v3h-2zM7 5.5h2v5h-2zM10.5 3h2v7.5h-2zM14 0.5h2v10h-2z" fill="currentColor"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 2.5c2 0 3.7.7 5 2l-1.4 1.4A5 5 0 0 0 8 4.5a5 5 0 0 0-3.6 1.4L3 4.5C4.3 3.2 6 2.5 8 2.5zm0-3c3 0 5.6 1 7.5 3L14 4c-1.6-1.7-3.7-2.5-6-2.5S3.6 2.3 2 4L0.5 2.5c1.9-2 4.5-3 7.5-3z" fill="currentColor"/></svg>
+      <svg width="26" height="11" viewBox="0 0 26 11"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="currentColor" fill="none" opacity="0.4"/><rect x="2" y="2" width="16" height="7" rx="1.4" fill="currentColor"/><rect x="23" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.4"/></svg>
+    </span>
+  </div>
+
+  <header style="padding: 4px 20px 16px; display: flex; align-items: center; justify-content: space-between;">
+    <h1 class="t-large-title">타이머</h1>
+    <button class="stats-btn" aria-label="통계 보기"><span class="icon icon-clock icon-20"></span></button>
+  </header>
+
+  <main style="flex: 1; overflow-y: auto;">
+
+    <!-- 오늘 누적 시간 카드 -->
+    <div class="accum-card">
+      <div class="accum-label">오늘 집중한 시간</div>
+      <div class="accum-time">2<span class="unit">시간</span>39<span class="unit">분</span></div>
+      <div class="accum-bar">
+        <span style="background: var(--cat-lavender); width: 48%;"></span>
+        <span style="background: var(--cat-mint); width: 22%;"></span>
+        <span style="background: var(--cat-sky); width: 18%;"></span>
+        <span style="background: var(--cat-peach); width: 12%;"></span>
+      </div>
+      <div class="accum-legend">
+        <span class="li"><span class="dot" style="background: var(--cat-lavender);"></span>수학 <span class="val">1시간 16분</span></span>
+        <span class="li"><span class="dot" style="background: var(--cat-mint);"></span>영어 <span class="val">35분</span></span>
+        <span class="li"><span class="dot" style="background: var(--cat-sky);"></span>국어 <span class="val">28분</span></span>
+        <span class="li"><span class="dot" style="background: var(--cat-peach);"></span>탐구 <span class="val">20분</span></span>
+      </div>
+    </div>
+
+    <!-- 카테고리 픽커 -->
+    <div class="section-h">무슨 공부를 시작할까요?</div>
+    <div class="cat-row">
+      <button class="cat-chip selected"><span class="dot" style="background: var(--cat-lavender);"></span>수학</button>
+      <button class="cat-chip"><span class="dot" style="background: var(--cat-mint);"></span>영어</button>
+      <button class="cat-chip"><span class="dot" style="background: var(--cat-sky);"></span>국어</button>
+      <button class="cat-chip"><span class="dot" style="background: var(--cat-peach);"></span>탐구</button>
+      <button class="cat-chip"><span class="dot" style="background: var(--cat-coral);"></span>한국사</button>
+      <button class="cat-chip"><span class="dot" style="background: var(--cat-gray);"></span>기타</button>
+    </div>
+
+    <div class="spacer-12"></div>
+
+    <!-- 오늘 할 일에서 고르기 -->
+    <div class="section-h" style="padding-top: 8px;">오늘 할 일에서 골라보기</div>
+    <div class="todo-list">
+
+      <div class="todo-item selected">
+        <span class="todo-cat-dot" style="background: var(--cat-lavender);"></span>
+        <div class="todo-body">
+          <div class="todo-name">함수 문제집 p.40~50</div>
+          <div class="todo-meta">수학 · 1시간 16분 누적</div>
+        </div>
+        <span class="todo-time">진행 중</span>
+      </div>
+
+      <div class="todo-item">
+        <span class="todo-cat-dot" style="background: var(--cat-mint);"></span>
+        <div class="todo-body">
+          <div class="todo-name">단어 100개 외우기</div>
+          <div class="todo-meta">영어 · 0분</div>
+        </div>
+        <span class="todo-time">시작</span>
+      </div>
+
+      <div class="todo-item">
+        <span class="todo-cat-dot" style="background: var(--cat-sky);"></span>
+        <div class="todo-body">
+          <div class="todo-name">독서 지문 분석</div>
+          <div class="todo-meta">국어 · 28분 누적</div>
+        </div>
+        <span class="todo-time">이어서</span>
+      </div>
+
+      <div class="todo-item">
+        <span class="todo-cat-dot" style="background: var(--cat-peach);"></span>
+        <div class="todo-body">
+          <div class="todo-name">한국사 정리</div>
+          <div class="todo-meta">탐구 · 20분 누적</div>
+        </div>
+        <span class="todo-time">이어서</span>
+      </div>
+
+    </div>
+
+    <div class="spacer-24"></div>
+  </main>
+
+  <!-- 시작 CTA -->
+  <div class="start-cta">
+    <a href="./timer-focus.html" class="btn">
+      <span class="icon icon-play icon-22"></span>
+      함수 문제집 p.40~50 시작
+    </a>
+  </div>
+
+  <nav class="tab-bar">
+    <a class="tab-item" href="./today.html">
+      <span class="icon icon-today tab-icon"></span>
+      <span class="tab-label">오늘</span>
+    </a>
+    <a class="tab-item" href="./friends.html">
+      <span class="icon icon-friends tab-icon"></span>
+      <span class="tab-label">친구</span>
+    </a>
+    <a class="tab-item active">
+      <span class="icon icon-timer-fill tab-icon"></span>
+      <span class="tab-label">타이머</span>
+    </a>
+    <a class="tab-item" href="./my.html">
+      <span class="icon icon-my tab-icon"></span>
+      <span class="tab-label">마이</span>
+    </a>
+  </nav>
+
+</div>
+</body>
+</html>

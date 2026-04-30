@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>콴다 스터디플래너 v1 — 와이어프레임</title>
+<link rel="stylesheet" href="./theme.css" />
+<style>
+  body { background: #F0F2F5; min-height: 100vh; }
+  .page-container { max-width: 1700px; margin: 0 auto; padding: 40px 32px 80px; }
+
+  .header-hero {
+    text-align: center; margin-bottom: 48px;
+  }
+  .header-hero .lab-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: #fff; font-size: 12px; font-weight: 700; color: #6B7684;
+    margin-bottom: 16px;
+  }
+  .header-hero .lab-badge .dot {
+    width: 6px; height: 6px; border-radius: 999px; background: #3182F6;
+  }
+  .header-hero h1 {
+    font-size: 36px; font-weight: 800; color: #1A1F27;
+    letter-spacing: -0.025em;
+  }
+  .header-hero p {
+    font-size: 15px; color: #6B7684; margin-top: 8px;
+  }
+  .header-hero .meta {
+    font-size: 13px; color: #B0B8C1; margin-top: 4px;
+  }
+
+  .section-title {
+    margin: 64px 0 24px;
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  .section-title h2 {
+    font-size: 22px; font-weight: 800; color: #1A1F27; letter-spacing: -0.022em;
+  }
+  .section-title .priority {
+    font-size: 11px; color: #6B7684; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px; background: #fff;
+  }
+  .section-title .desc {
+    font-size: 13px; color: #6B7684; margin-left: auto; margin-right: 0;
+  }
+
+  .grid-screens {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 28px 24px;
+  }
+
+  .screen-card {
+    display: flex; flex-direction: column;
+    gap: 12px;
+  }
+  .screen-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 4px;
+  }
+  .screen-meta .name { font-size: 15px; font-weight: 700; color: #1A1F27; letter-spacing: -0.012em; }
+  .screen-meta .id { font-size: 11px; color: #B0B8C1; font-family: ui-monospace, monospace; margin-top: 2px; }
+  .screen-meta a {
+    font-size: 12px; color: #3182F6; font-weight: 700;
+    padding: 6px 10px; border-radius: 999px; background: rgba(49,130,246,0.10);
+    white-space: nowrap;
+  }
+  .screen-meta a:hover { background: rgba(49,130,246,0.16); }
+
+  /* 미리보기 (260px 너비, 393:852 비율) */
+  .preview {
+    width: 100%;
+    aspect-ratio: 393 / 852;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15,18,22,0.08);
+    position: relative;
+  }
+  .preview iframe {
+    border: 0; display: block;
+    transform-origin: top left;
+    /* 컨테이너 너비에 맞춰 스케일 (CSS clamp로 적당히) */
+  }
+  .preview-shell {
+    position: relative; width: 100%; height: 100%;
+  }
+  .preview iframe {
+    width: 393px; height: 852px;
+    transform-origin: top left;
+  }
+  /* 280px 컨테이너 → 393으로 가는 스케일: 280/393 ≈ 0.713 */
+  /* 280부터 360까지 적당히 스케일 */
+  .preview-shell {
+    --w: 100%;
+  }
+
+  /* 토큰 카드 */
+  .tokens-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .token-card {
+    background: #fff; border-radius: 14px; padding: 14px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 1px 2px rgba(15,18,22,0.04);
+  }
+  .token-swatch {
+    width: 36px; height: 36px; border-radius: 10px;
+    flex-shrink: 0; border: 1px solid rgba(0,0,0,0.06);
+  }
+  .token-meta { display: flex; flex-direction: column; min-width: 0; }
+  .token-meta .name { font-size: 13px; font-weight: 700; color: #1A1F27; letter-spacing: -0.011em; }
+  .token-meta .hex { font-size: 11px; color: #6B7684; font-family: ui-monospace, monospace; margin-top: 2px; }
+
+  .footer-note {
+    text-align: center; font-size: 12px; color: #B0B8C1; margin-top: 64px;
+  }
+
+  /* iframe 스케일링 — JS 없이 srcdoc 폭 맞추기 */
+  .preview { container-type: inline-size; }
+</style>
+<script>
+  // 카드 폭에 따라 iframe 스케일 조정
+  window.addEventListener('load', () => {
+    const updateScale = () => {
+      document.querySelectorAll('.preview').forEach(p => {
+        const w = p.clientWidth;
+        const innerW = parseInt(p.dataset.innerWidth || '393', 10);
+        const innerH = parseInt(p.dataset.innerHeight || '852', 10);
+        const scale = w / innerW;
+        const iframe = p.querySelector('iframe');
+        if (iframe) {
+          iframe.style.transform = `scale(${scale})`;
+          iframe.style.width = innerW + 'px';
+          iframe.style.height = innerH + 'px';
+        }
+      });
+    };
+    updateScale();
+    window.addEventListener('resize', updateScale);
+  });
+</script>
+</head>
+<body>
+
+<div class="page-container">
+
+  <!-- 히어로 -->
+  <header class="header-hero">
+    <span class="lab-badge"><span class="dot"></span>콴다 실험실 · v1.0 베타</span>
+    <h1>콴다 스터디플래너 — 와이어프레임</h1>
+    <p>혼자 공부하지만, 옆자리에 친구가 있는 느낌</p>
+    <p class="meta">iPhone 15 Pro (393×852) · 19개 화면 · 토스/애플/투두메이트 톤</p>
+  </header>
+
+  <!-- 섹션 1: 핵심 -->
+  <div class="section-title">
+    <h2>① 핵심</h2>
+    <span class="priority">필수</span>
+    <span class="desc">하루 동안 가장 자주 마주칠 화면</span>
+  </div>
+  <div class="grid-screens">
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">오늘 (일반)</div><div class="id">today</div></div>
+        <a href="./screens/today.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/today.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">오늘 (빈 상태)</div><div class="id">today-empty</div></div>
+        <a href="./screens/today-empty.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/today-empty.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">일정 추가</div><div class="id">add-todo</div></div>
+        <a href="./screens/add-todo.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/add-todo.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">타이머 (탭 랜딩)</div><div class="id">timer</div></div>
+        <a href="./screens/timer.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/timer.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">풀스크린 타이머</div><div class="id">timer-focus</div></div>
+        <a href="./screens/timer-focus.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/timer-focus.html" loading="lazy"></iframe></div>
+    </div>
+
+  </div>
+
+  <!-- 섹션 2: 온보딩 -->
+  <div class="section-title">
+    <h2>② 온보딩</h2>
+    <span class="priority">필수</span>
+    <span class="desc">웰컴 → 프로필 → 카테고리 → 푸시 → 코치마크 4단계</span>
+  </div>
+  <div class="grid-screens">
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">환영</div><div class="id">welcome</div></div>
+        <a href="./screens/welcome.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/welcome.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">프로필 설정 (1/3)</div><div class="id">onboarding-profile</div></div>
+        <a href="./screens/onboarding-profile.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/onboarding-profile.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">카테고리 선택 (2/3)</div><div class="id">onboarding-categories</div></div>
+        <a href="./screens/onboarding-categories.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/onboarding-categories.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">알림 받기 (3/3)</div><div class="id">onboarding-push</div></div>
+        <a href="./screens/onboarding-push.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/onboarding-push.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">코치마크 1/4 — 할 일 추가</div><div class="id">coachmark-1</div></div>
+        <a href="./screens/coachmark-1.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/coachmark-1.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">코치마크 2/4 — 타이머</div><div class="id">coachmark-2</div></div>
+        <a href="./screens/coachmark-2.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/coachmark-2.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">코치마크 3/4 — 자동 색칠</div><div class="id">coachmark-3</div></div>
+        <a href="./screens/coachmark-3.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/coachmark-3.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">코치마크 4/4 — 친구</div><div class="id">coachmark-4</div></div>
+        <a href="./screens/coachmark-4.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/coachmark-4.html" loading="lazy"></iframe></div>
+    </div>
+
+  </div>
+
+  <!-- 섹션 3: 친구 -->
+  <div class="section-title">
+    <h2>③ 친구</h2>
+    <span class="priority">필수</span>
+    <span class="desc">응원에너지(❤️) 나누기 · 카톡 친구 자동 매칭</span>
+  </div>
+  <div class="grid-screens">
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">친구 (빈 상태)</div><div class="id">friends-empty</div></div>
+        <a href="./screens/friends-empty.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/friends-empty.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">친구 (일반)</div><div class="id">friends</div></div>
+        <a href="./screens/friends.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/friends.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">친구 추가</div><div class="id">add-friend</div></div>
+        <a href="./screens/add-friend.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/add-friend.html" loading="lazy"></iframe></div>
+    </div>
+
+  </div>
+
+  <!-- 섹션 3.5: 알림 -->
+  <div class="section-title">
+    <h2>④ 알림</h2>
+    <span class="priority">신규</span>
+    <span class="desc">친구 → 찌르기 / 응원 받음. 락스크린 + 인앱 + 유저 플로우</span>
+  </div>
+  <div class="grid-screens">
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">알림 (락스크린 + 인앱)</div><div class="id">notifications</div></div>
+        <a href="./screens/notifications.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview" style="aspect-ratio: 393 / 1950;" data-inner-width="393" data-inner-height="1950"><iframe src="./screens/notifications.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card" style="grid-column: span 2;">
+      <div class="screen-meta">
+        <div><div class="name">알림 user flow (와이드)</div><div class="id">notification-flow</div></div>
+        <a href="./screens/notification-flow.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview" style="aspect-ratio: 1480 / 1700; background: #F0F2F5;" data-inner-width="1480" data-inner-height="1700"><iframe src="./screens/notification-flow.html" loading="lazy"></iframe></div>
+    </div>
+
+  </div>
+
+  <!-- 섹션 5: 마이 -->
+  <div class="section-title">
+    <h2>⑤ 마이</h2>
+    <span class="priority">필수</span>
+    <span class="desc">통계 + 화면 모드 + 글자 크기 + 알림 설정</span>
+  </div>
+  <div class="grid-screens">
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">마이</div><div class="id">my</div></div>
+        <a href="./screens/my.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/my.html" loading="lazy"></iframe></div>
+    </div>
+
+  </div>
+
+  <!-- 섹션 6: 엣지 -->
+  <div class="section-title">
+    <h2>⑥ 엣지 케이스</h2>
+    <span class="priority">필수 + 선택</span>
+    <span class="desc">회수 모달 · 카테고리 추가</span>
+  </div>
+  <div class="grid-screens">
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">다음날 회수 모달</div><div class="id">recovery-modal</div></div>
+        <a href="./screens/recovery-modal.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/recovery-modal.html" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="screen-card">
+      <div class="screen-meta">
+        <div><div class="name">새 카테고리</div><div class="id">category-picker</div></div>
+        <a href="./screens/category-picker.html" target="_blank">열기 ↗</a>
+      </div>
+      <div class="preview"><iframe src="./screens/category-picker.html" loading="lazy"></iframe></div>
+    </div>
+
+  </div>
+
+  <!-- 섹션 7: 디자인 토큰 -->
+  <div class="section-title">
+    <h2>⑦ 디자인 토큰</h2>
+    <span class="priority">레퍼런스</span>
+    <span class="desc">화이트 테마 + 12색 과목 팔레트</span>
+  </div>
+
+  <h3 style="font-size: 13px; font-weight: 700; color: #6B7684; margin: 12px 0;">베이스 컬러 (라이트)</h3>
+  <div class="tokens-grid">
+    <div class="token-card"><div class="token-swatch" style="background:#FFFFFF;"></div><div class="token-meta"><span class="name">bg</span><span class="hex">#FFFFFF</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#F7F8FA;"></div><div class="token-meta"><span class="name">surface</span><span class="hex">#F7F8FA</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#EFF1F4;"></div><div class="token-meta"><span class="name">surface-2</span><span class="hex">#EFF1F4</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#1A1F27;"></div><div class="token-meta"><span class="name">accent / text</span><span class="hex">#1A1F27</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#3182F6;"></div><div class="token-meta"><span class="name">accent-blue</span><span class="hex">#3182F6</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#FF6B81;"></div><div class="token-meta"><span class="name">accent-pink (응원)</span><span class="hex">#FF6B81</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#0BA678;"></div><div class="token-meta"><span class="name">success</span><span class="hex">#0BA678</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#F59E0B;"></div><div class="token-meta"><span class="name">warning</span><span class="hex">#F59E0B</span></div></div>
+  </div>
+
+  <h3 style="font-size: 13px; font-weight: 700; color: #6B7684; margin: 28px 0 12px;">과목 카테고리 팔레트</h3>
+  <div class="tokens-grid">
+    <div class="token-card"><div class="token-swatch" style="background:#A8C9F0;"></div><div class="token-meta"><span class="name">Sky · 국어</span><span class="hex">#A8C9F0</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#A8E0CC;"></div><div class="token-meta"><span class="name">Mint · 영어</span><span class="hex">#A8E0CC</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#C8BBE8;"></div><div class="token-meta"><span class="name">Lavender · 수학</span><span class="hex">#C8BBE8</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#F4C2A1;"></div><div class="token-meta"><span class="name">Peach · 탐구</span><span class="hex">#F4C2A1</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#D1D6DB;"></div><div class="token-meta"><span class="name">Gray · 기타</span><span class="hex">#D1D6DB</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#F7A1A1;"></div><div class="token-meta"><span class="name">Coral</span><span class="hex">#F7A1A1</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#F5DD7A;"></div><div class="token-meta"><span class="name">Yellow</span><span class="hex">#F5DD7A</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#C5D175;"></div><div class="token-meta"><span class="name">Olive</span><span class="hex">#C5D175</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#88C896;"></div><div class="token-meta"><span class="name">Forest</span><span class="hex">#88C896</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#7FC8C8;"></div><div class="token-meta"><span class="name">Teal</span><span class="hex">#7FC8C8</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#9AA8E0;"></div><div class="token-meta"><span class="name">Indigo</span><span class="hex">#9AA8E0</span></div></div>
+    <div class="token-card"><div class="token-swatch" style="background:#E5A8C9;"></div><div class="token-meta"><span class="name">Rose</span><span class="hex">#E5A8C9</span></div></div>
+  </div>
+
+  <p class="footer-note">콴다 스터디플래너 v1 · 와이어프레임 by Cotton · 2026-04-29</p>
+
+</div>
+
+</body>
+</html>

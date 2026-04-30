@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>알림 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  body { background: #0B0D10; }
+
+  /* 락스크린 루트 */
+  .lock-root {
+    width: 393px; min-height: 852px; margin: 0 auto;
+    position: relative; overflow: hidden;
+    color: #F5F6F8;
+    background-image:
+      radial-gradient(120% 80% at 30% 0%, rgba(200,187,232,0.35) 0%, rgba(200,187,232,0) 60%),
+      radial-gradient(80% 60% at 80% 100%, rgba(255,107,129,0.28) 0%, rgba(255,107,129,0) 55%),
+      linear-gradient(180deg, #1A1F2A 0%, #0B0D10 100%);
+    display: flex; flex-direction: column;
+    padding-bottom: 36px;
+  }
+  .lock-status {
+    height: 47px; padding: 14px 28px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 16px; font-weight: 600; color: #F5F6F8;
+  }
+
+  /* 시계 영역 */
+  .lock-clock {
+    text-align: center; padding: 16px 24px 0;
+  }
+  .lock-clock .date {
+    font-size: 16px; font-weight: 600;
+    color: rgba(245,246,248,0.8);
+    letter-spacing: -0.005em;
+  }
+  .lock-clock .time {
+    margin-top: 2px;
+    font-size: 92px; font-weight: 200; letter-spacing: -0.04em;
+    line-height: 1.0; font-variant-numeric: tabular-nums;
+    color: #F5F6F8;
+  }
+
+  /* 위젯: 오늘 누적 (선택적, 가벼운 위젯 한 줄) */
+  .lock-widget {
+    margin: 18px 20px 8px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.10);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .lock-widget .ic {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: rgba(200,187,232,0.30);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lock-widget .ic .icon { background: #C8BBE8; }
+  .lock-widget .body { flex: 1; min-width: 0; }
+  .lock-widget .name { font-size: 11px; font-weight: 700; color: rgba(245,246,248,0.55); letter-spacing: 0.04em; }
+  .lock-widget .text { font-size: 13px; font-weight: 600; color: #F5F6F8; margin-top: 2px; }
+
+  /* 알림 그룹 */
+  .notif-group {
+    margin: 10px 12px 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  /* 카드 공통 */
+  .notif {
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: rgba(28,32,40,0.62);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 0.5px solid rgba(255,255,255,0.10);
+    display: flex; gap: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .notif-app {
+    width: 38px; height: 38px; border-radius: 10px;
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #C8BBE8 0%, #FF6B81 100%);
+  }
+  .notif-app .icon { background: #fff; }
+  .notif-body { flex: 1; min-width: 0; }
+  .notif-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 2px;
+  }
+  .notif-app-name {
+    font-size: 12px; font-weight: 700; color: rgba(245,246,248,0.65);
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+  }
+  .notif-time {
+    font-size: 11px; color: rgba(245,246,248,0.55); font-weight: 500;
+  }
+  .notif-title {
+    font-size: 14px; font-weight: 700; color: #F5F6F8;
+    letter-spacing: -0.012em; line-height: 1.35;
+  }
+  .notif-text {
+    font-size: 13px; color: rgba(245,246,248,0.78);
+    margin-top: 2px; line-height: 1.45;
+    letter-spacing: -0.005em;
+    overflow-wrap: anywhere;
+  }
+  .notif-text .accent { color: #FFB3C0; font-weight: 700; }
+  .notif-text .accent-warm { color: #F5C97A; font-weight: 700; }
+
+  /* 그룹 헤더 (Today) */
+  .notif-section-h {
+    padding: 0 22px 4px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700;
+    color: rgba(245,246,248,0.55);
+    letter-spacing: 0.02em;
+  }
+  .notif-section-h .clear {
+    font-size: 12px; color: rgba(245,246,248,0.55); font-weight: 600;
+  }
+
+  /* 응원 카드 — 다중 누적 (스택) */
+  .stack {
+    position: relative;
+  }
+  .stack > .stack-card {
+    position: relative;
+    padding: 12px 14px; border-radius: 18px;
+    background: rgba(255,107,129,0.18);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 0.5px solid rgba(255,179,192,0.25);
+    display: flex; gap: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .stack > .stack-card .notif-app {
+    background: linear-gradient(135deg, #FFB3C0 0%, #FF6B81 100%);
+  }
+  .stack::before, .stack::after {
+    content: ''; position: absolute; left: 8px; right: 8px;
+    border-radius: 18px;
+    background: rgba(255,107,129,0.10);
+    border: 0.5px solid rgba(255,179,192,0.18);
+  }
+  .stack::before { bottom: -4px; height: 14px; }
+  .stack::after  { bottom: -8px; left: 16px; right: 16px; height: 14px; opacity: 0.7; }
+  .stack-count {
+    margin-left: auto;
+    font-size: 11px; font-weight: 700; color: #FFB3C0;
+    background: rgba(255,107,129,0.18);
+    padding: 3px 8px; border-radius: 999px;
+    letter-spacing: 0;
+  }
+
+  /* 찌르기 카드 — 워밍 톤 */
+  .poke-notif {
+    background: rgba(245,158,11,0.16);
+    border-color: rgba(245,201,122,0.22);
+  }
+  .poke-notif .notif-app {
+    background: linear-gradient(135deg, #F5C97A 0%, #F59E0B 100%);
+  }
+  .poke-notif .notif-app .icon { background: #fff; }
+
+  /* 액션 버튼 (롱프레스 시 노출되는 형태) */
+  .notif-actions {
+    margin-top: 10px;
+    display: flex; gap: 6px;
+  }
+  .notif-actions .a {
+    flex: 1; height: 32px; border-radius: 10px;
+    background: rgba(255,255,255,0.10);
+    color: #F5F6F8;
+    font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    border: 0;
+  }
+  .notif-actions .a .icon { background: #F5F6F8; }
+  .notif-actions .a.primary {
+    background: rgba(255,107,129,0.32);
+    color: #FFE3E9;
+  }
+  .notif-actions .a.primary .icon { background: #FFE3E9; }
+
+  /* 락스크린 하단 */
+  .lock-footer {
+    margin-top: auto;
+    display: flex; justify-content: space-between;
+    padding: 0 28px 18px;
+  }
+  .lock-footer .ico-circle {
+    width: 44px; height: 44px; border-radius: 999px;
+    background: rgba(255,255,255,0.10);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lock-footer .ico-circle .icon { background: #F5F6F8; }
+  .home-bar {
+    width: 134px; height: 5px; border-radius: 999px;
+    background: #F5F6F8;
+    margin: 8px auto 0;
+  }
+
+  /* 디바이더 — 화면 비교 영역 */
+  .compare-wrap {
+    background: #0B0D10;
+    padding: 28px 0 40px;
+    color: #F5F6F8;
+  }
+  .compare-wrap .label {
+    text-align: center;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.18em;
+    color: rgba(245,246,248,0.55);
+    margin-bottom: 20px;
+  }
+
+  /* 인앱 토스트 (앱 사용 중일 때) */
+  .in-app {
+    width: 393px; min-height: 852px; margin: 0 auto;
+    background: var(--bg);
+    color: var(--text-primary);
+    position: relative;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .toast {
+    position: absolute; left: 12px; right: 12px; top: 60px;
+    background: var(--bg);
+    border: 0.5px solid var(--hairline);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(15,18,22,0.16);
+    padding: 12px 14px;
+    display: flex; gap: 12px; align-items: flex-start;
+    z-index: 10;
+  }
+  .toast .notif-app {
+    background: linear-gradient(135deg, #F5C97A 0%, #F59E0B 100%);
+  }
+  .toast .notif-app .icon { background: #fff; }
+  .toast .notif-app-name { color: var(--text-secondary); }
+  .toast .notif-time { color: var(--text-tertiary); }
+  .toast .notif-title { color: var(--text-primary); }
+  .toast .notif-text { color: var(--text-secondary); }
+  .toast .notif-text .accent { color: var(--accent-pink); }
+  .toast .notif-text .accent-warm { color: var(--warning); }
+  .toast-grab {
+    width: 36px; height: 4px; border-radius: 999px;
+    background: var(--surface-3);
+    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  }
+</style>
+</head>
+<body>
+
+<!-- ============== 1. 락스크린 (찌르기 + 응원 동시 표시) ============== -->
+<div class="lock-root">
+
+  <div class="lock-status">
+    <span>9:41</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px;">
+      <svg width="17" height="11" viewBox="0 0 17 11"><path d="M3.5 7.5h2v3h-2zM7 5.5h2v5h-2zM10.5 3h2v7.5h-2zM14 0.5h2v10h-2z" fill="currentColor"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 2.5c2 0 3.7.7 5 2l-1.4 1.4A5 5 0 0 0 8 4.5a5 5 0 0 0-3.6 1.4L3 4.5C4.3 3.2 6 2.5 8 2.5zm0-3c3 0 5.6 1 7.5 3L14 4c-1.6-1.7-3.7-2.5-6-2.5S3.6 2.3 2 4L0.5 2.5c1.9-2 4.5-3 7.5-3z" fill="currentColor"/></svg>
+      <svg width="26" height="11" viewBox="0 0 26 11"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="currentColor" fill="none" opacity="0.4"/><rect x="2" y="2" width="16" height="7" rx="1.4" fill="currentColor"/><rect x="23" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.4"/></svg>
+    </span>
+  </div>
+
+  <div class="lock-clock">
+    <div class="date">화요일, 4월 29일</div>
+    <div class="time">9:41</div>
+  </div>
+
+  <!-- 락스크린 위젯 (콴다 스터디플래너 라이브 위젯) -->
+  <div class="lock-widget">
+    <span class="ic"><span class="icon icon-clock icon-18"></span></span>
+    <div class="body">
+      <div class="name">QANDA STUDY PLANNER</div>
+      <div class="text">오늘 2시간 39분 집중했어요 · 4개 완료</div>
+    </div>
+  </div>
+
+  <!-- 알림 섹션 -->
+  <div class="notif-section-h" style="margin-top: 16px;">
+    <span>알림</span>
+    <span class="clear">지우기</span>
+  </div>
+
+  <div class="notif-group">
+
+    <!-- 찌르기: 동현이 나를 찔렀음 -->
+    <div class="notif poke-notif">
+      <div class="notif-app">
+        <span class="icon icon-poke icon-22"></span>
+      </div>
+      <div class="notif-body">
+        <div class="notif-head">
+          <span class="notif-app-name">콴다 스터디플래너</span>
+          <span class="notif-time">방금</span>
+        </div>
+        <div class="notif-title">동현이가 콕 찔렀어요 👉</div>
+        <div class="notif-text">
+          "오늘은 시작 안 했네? <span class="accent-warm">같이 시작해볼까?</span>"
+        </div>
+      </div>
+    </div>
+
+    <!-- 응원 누적: 3명이 응원했음 -->
+    <div class="stack">
+      <div class="stack-card">
+        <div class="notif-app">
+          <span class="icon icon-heart icon-22"></span>
+        </div>
+        <div class="notif-body">
+          <div class="notif-head">
+            <span class="notif-app-name">콴다 스터디플래너</span>
+            <span class="notif-time">2분 전</span>
+          </div>
+          <div class="notif-title">
+            <span class="accent">민지</span>, <span class="accent">서연</span> 외 1명이 응원했어요
+          </div>
+          <div class="notif-text">
+            "<span class="accent">함수 문제집 p.40~50</span> 화이팅! 응원에너지 +3"
+          </div>
+        </div>
+        <span class="stack-count">+3</span>
+      </div>
+    </div>
+
+    <!-- 단일 응원: 현우 -->
+    <div class="notif">
+      <div class="notif-app">
+        <span class="icon icon-heart icon-22"></span>
+      </div>
+      <div class="notif-body">
+        <div class="notif-head">
+          <span class="notif-app-name">콴다 스터디플래너</span>
+          <span class="notif-time">14분 전</span>
+        </div>
+        <div class="notif-title"><span class="accent">현우</span>가 응원을 보냈어요</div>
+        <div class="notif-text">"오늘도 같이 달리자 🔥"</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 락스크린 푸터 -->
+  <div class="lock-footer">
+    <div class="ico-circle"><span class="icon icon-bell icon-22"></span></div>
+    <div class="ico-circle"><span class="icon icon-search icon-22"></span></div>
+  </div>
+  <div class="home-bar"></div>
+</div>
+
+<!-- ============== 2. 인앱 배너 (앱 사용 중 푸시 인터셉트) ============== -->
+<div class="compare-wrap">
+  <div class="label">— IN-APP BANNER —</div>
+
+  <div class="in-app">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <svg width="17" height="11" viewBox="0 0 17 11"><path d="M3.5 7.5h2v3h-2zM7 5.5h2v5h-2zM10.5 3h2v7.5h-2zM14 0.5h2v10h-2z" fill="currentColor"/></svg>
+        <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 2.5c2 0 3.7.7 5 2l-1.4 1.4A5 5 0 0 0 8 4.5a5 5 0 0 0-3.6 1.4L3 4.5C4.3 3.2 6 2.5 8 2.5zm0-3c3 0 5.6 1 7.5 3L14 4c-1.6-1.7-3.7-2.5-6-2.5S3.6 2.3 2 4L0.5 2.5c1.9-2 4.5-3 7.5-3z" fill="currentColor"/></svg>
+        <svg width="26" height="11" viewBox="0 0 26 11"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="currentColor" fill="none" opacity="0.4"/><rect x="2" y="2" width="16" height="7" rx="1.4" fill="currentColor"/><rect x="23" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.4"/></svg>
+      </span>
+    </div>
+
+    <!-- 토스트: 찌르기 받은 순간 -->
+    <div class="toast">
+      <div class="toast-grab"></div>
+      <div class="notif-app"><span class="icon icon-poke icon-22"></span></div>
+      <div class="notif-body">
+        <div class="notif-head">
+          <span class="notif-app-name">콴다 스터디플래너</span>
+          <span class="notif-time">방금</span>
+        </div>
+        <div class="notif-title">동현이가 콕 찔렀어요 👉</div>
+        <div class="notif-text">"오늘은 시작 안 했네? <span class="accent-warm">같이 시작해볼까?</span>"</div>
+        <div class="notif-actions">
+          <button class="a"><span class="icon icon-close icon-16"></span>나중에</button>
+          <button class="a primary"><span class="icon icon-play icon-16"></span>지금 시작</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 백그라운드 (today 화면 흐릿하게) -->
+    <header style="padding: 64px 20px 16px; opacity: .35;">
+      <h1 class="t-large-title">오늘</h1>
+    </header>
+    <main style="flex: 1; padding: 0 20px; opacity: .35;">
+      <div style="height: 64px; background: var(--surface); border-radius: 14px; margin-bottom: 8px;"></div>
+      <div style="height: 64px; background: var(--surface); border-radius: 14px; margin-bottom: 8px;"></div>
+      <div style="height: 64px; background: var(--surface); border-radius: 14px;"></div>
+    </main>
+
+    <nav class="tab-bar" style="opacity: .5;">
+      <a class="tab-item active">
+        <span class="icon icon-today-fill tab-icon"></span>
+        <span class="tab-label">오늘</span>
+      </a>
+      <a class="tab-item">
+        <span class="icon icon-friends tab-icon"></span>
+        <span class="tab-label">친구</span>
+      </a>
+      <a class="tab-item">
+        <span class="icon icon-timer tab-icon"></span>
+        <span class="tab-label">타이머</span>
+      </a>
+      <a class="tab-item">
+        <span class="icon icon-my tab-icon"></span>
+        <span class="tab-label">마이</span>
+      </a>
+    </nav>
+  </div>
+</div>
+
+<!-- ============== 3. 응원 받은 순간 (인앱 배너 변형) ============== -->
+<div class="compare-wrap">
+  <div class="label">— CHEER RECEIVED —</div>
+
+  <div class="in-app">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <svg width="17" height="11" viewBox="0 0 17 11"><path d="M3.5 7.5h2v3h-2zM7 5.5h2v5h-2zM10.5 3h2v7.5h-2zM14 0.5h2v10h-2z" fill="currentColor"/></svg>
+        <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 2.5c2 0 3.7.7 5 2l-1.4 1.4A5 5 0 0 0 8 4.5a5 5 0 0 0-3.6 1.4L3 4.5C4.3 3.2 6 2.5 8 2.5zm0-3c3 0 5.6 1 7.5 3L14 4c-1.6-1.7-3.7-2.5-6-2.5S3.6 2.3 2 4L0.5 2.5c1.9-2 4.5-3 7.5-3z" fill="currentColor"/></svg>
+        <svg width="26" height="11" viewBox="0 0 26 11"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="currentColor" fill="none" opacity="0.4"/><rect x="2" y="2" width="16" height="7" rx="1.4" fill="currentColor"/><rect x="23" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.4"/></svg>
+      </span>
+    </div>
+
+    <!-- 응원 토스트 -->
+    <div class="toast" style="background: linear-gradient(135deg, #FFE9EE 0%, #FFD9E2 100%); border-color: rgba(255,107,129,0.25);">
+      <div class="toast-grab" style="background: rgba(200,37,61,0.30);"></div>
+      <div class="notif-app" style="background: linear-gradient(135deg, #FFB3C0 0%, #FF6B81 100%);">
+        <span class="icon icon-heart icon-22"></span>
+      </div>
+      <div class="notif-body">
+        <div class="notif-head">
+          <span class="notif-app-name" style="color: #B83C56;">응원에너지 +3</span>
+          <span class="notif-time" style="color: #B83C56;">방금</span>
+        </div>
+        <div class="notif-title" style="color: #5A1023;">민지, 서연, 현우가 응원했어요</div>
+        <div class="notif-text" style="color: #8A2640;">"함수 문제집 p.40~50" 집중 중인 거 응원해요</div>
+        <div class="notif-actions">
+          <button class="a" style="background: rgba(200,37,61,0.10); color: #C8253D;">
+            <span class="icon icon-close icon-16" style="background: #C8253D;"></span>닫기
+          </button>
+          <button class="a primary" style="background: rgba(200,37,61,0.92); color: #fff;">
+            <span class="icon icon-heart icon-16" style="background: #fff;"></span>같이 응원하기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 백그라운드 (timer-focus 화면 흐릿하게) -->
+    <main style="flex: 1; background: #0F1216; padding: 80px 24px 0; display: flex; flex-direction: column; align-items: center; opacity: .85;">
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(200,187,232,0.14); color: #C8BBE8; font-size: 13px; font-weight: 700;">
+        <span style="width: 6px; height: 6px; border-radius: 999px; background: currentColor;"></span>수학
+      </span>
+      <div style="height: 12px;"></div>
+      <div style="font-size: 20px; font-weight: 700; color: #F5F6F8; text-align: center;">함수 문제집 p.40~50</div>
+      <div style="height: 64px;"></div>
+      <div style="font-size: 80px; font-weight: 200; color: #F5F6F8; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;">25:42</div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

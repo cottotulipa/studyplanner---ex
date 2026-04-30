@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>친구 (빈 상태) — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .add-friend-btn {
+    width: 36px; height: 36px; border-radius: 999px;
+    background: var(--surface);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  .empty-illust {
+    width: 140px; height: 140px; border-radius: 36px;
+    background: linear-gradient(135deg, #FFE9EE 0%, #FFD9E2 100%);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 28px; position: relative;
+  }
+  .empty-illust .heart-stack {
+    position: relative;
+    width: 80px; height: 80px;
+  }
+  .empty-illust .h-bg {
+    position: absolute;
+    color: rgba(255, 107, 129, 0.3);
+  }
+
+  .empty-title {
+    font-size: 24px; font-weight: 800; letter-spacing: -0.024em;
+    color: var(--text-primary); line-height: 1.35; text-align: center;
+  }
+  .empty-desc {
+    margin-top: 12px;
+    font-size: 14px; font-weight: 500; color: var(--text-secondary);
+    line-height: 1.55; text-align: center;
+  }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root">
+
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="sb-right">
+      <svg width="17" height="11" viewBox="0 0 17 11"><path d="M3.5 7.5h2v3h-2zM7 5.5h2v5h-2zM10.5 3h2v7.5h-2zM14 0.5h2v10h-2z" fill="currentColor"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 2.5c2 0 3.7.7 5 2l-1.4 1.4A5 5 0 0 0 8 4.5a5 5 0 0 0-3.6 1.4L3 4.5C4.3 3.2 6 2.5 8 2.5zm0-3c3 0 5.6 1 7.5 3L14 4c-1.6-1.7-3.7-2.5-6-2.5S3.6 2.3 2 4L0.5 2.5c1.9-2 4.5-3 7.5-3z" fill="currentColor"/></svg>
+      <svg width="26" height="11" viewBox="0 0 26 11"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="currentColor" fill="none" opacity="0.4"/><rect x="2" y="2" width="16" height="7" rx="1.4" fill="currentColor"/><rect x="23" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.4"/></svg>
+    </span>
+  </div>
+
+  <header style="padding: 4px 20px 16px; display: flex; align-items: center; justify-content: space-between;">
+    <h1 class="t-large-title">친구</h1>
+    <a href="./add-friend.html" class="add-friend-btn"><span class="icon icon-plus icon-20"></span></a>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 32px; padding-bottom: 40px;">
+    <div class="empty-illust">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <path d="M32 56s-18-12-18-26C14 22 19 17 25 17c3 0 5.5 1.5 7 4 1.5-2.5 4-4 7-4 6 0 11 5 11 13 0 14-18 26-18 26z" fill="#FF6B81"/>
+        <circle cx="22" cy="14" r="5" fill="#FFB3C0" opacity="0.85"/>
+        <circle cx="48" cy="22" r="3" fill="#FFB3C0" opacity="0.7"/>
+      </svg>
+    </div>
+
+    <h2 class="empty-title">함께 공부할 친구를<br/>초대해볼까요?</h2>
+    <p class="empty-desc">친구의 공부 흐름을 옆에서 보면<br/>혼자보다 훨씬 오래 집중할 수 있어요</p>
+
+    <div class="spacer-32"></div>
+
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 8px;">
+      <a href="./add-friend.html" class="btn btn-primary full">
+        <span class="icon icon-kakao icon-20" style="background: var(--bg);"></span>카톡으로 친구 초대하기
+      </a>
+      <a href="./add-friend.html" class="btn btn-secondary full">받은 친구 요청 보기</a>
+    </div>
+  </main>
+
+  <nav class="tab-bar">
+    <a class="tab-item" href="./today.html">
+      <span class="icon icon-today tab-icon"></span>
+      <span class="tab-label">오늘</span>
+    </a>
+    <a class="tab-item active">
+      <span class="icon icon-friends-fill tab-icon"></span>
+      <span class="tab-label">친구</span>
+    </a>
+    <a class="tab-item" href="./timer.html">
+      <span class="icon icon-timer tab-icon"></span>
+      <span class="tab-label">타이머</span>
+    </a>
+    <a class="tab-item" href="./my.html">
+      <span class="icon icon-my tab-icon"></span>
+      <span class="tab-label">마이</span>
+    </a>
+  </nav>
+
+</div>
+</body>
+</html>

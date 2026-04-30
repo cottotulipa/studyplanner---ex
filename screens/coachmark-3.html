@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>코치마크 3/4 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .bg-stub { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; }
+  .day-title { font-size: 26px; font-weight: 800; letter-spacing: -0.024em; }
+  .day-title .dim { color: var(--text-tertiary); font-weight: 700; margin-left: 6px; font-size: 22px; }
+  .day-sub { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-top: 2px; }
+
+  .tracker-card {
+    background: var(--surface); border-radius: 14px;
+    padding: 12px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .tt-row {
+    display: grid; grid-template-columns: 18px repeat(6, 1fr);
+    gap: 2px; align-items: center; height: 12px;
+  }
+  .tt-row .tt-label {
+    font-size: 9px; font-weight: 500; color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums; text-align: right; padding-right: 2px;
+  }
+  .tt-cell { height: 8px; border-radius: 2px; background: var(--surface-2); }
+
+  .coach-spotlight {
+    position: absolute; border-radius: 14px;
+    box-shadow: 0 0 0 9999px rgba(15,18,22,0.78);
+    pointer-events: none;
+  }
+  .coach-bubble {
+    position: absolute; max-width: 200px;
+    background: var(--bg); color: var(--text-primary);
+    padding: 14px 16px; border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    font-size: 15px; font-weight: 700; line-height: 1.45; letter-spacing: -0.012em;
+    z-index: 11;
+  }
+  .coach-bubble.left::after {
+    content: ''; position: absolute; left: -7px; top: 50%; transform: translateY(-50%);
+    width: 0; height: 0;
+    border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+    border-right: 8px solid var(--bg);
+  }
+
+  .coach-strip {
+    position: absolute; left: 0; right: 0; bottom: 32px;
+    padding: 0 20px; z-index: 12;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .coach-progress { color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .coach-skip { color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 600; background: transparent; border: 0; padding: 8px 12px; }
+  .coach-next { background: #fff; color: var(--text-primary); height: 44px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 700; border: 0; }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root">
+
+  <div class="bg-stub">
+    <div class="status-bar"><span>9:41</span></div>
+    <header style="padding: 4px 20px 16px;">
+      <div class="day-title">4월 29일<span class="dim">수</span></div>
+      <div class="day-sub">오늘 누적 25분</div>
+    </header>
+
+    <main style="display: flex; gap: 10px; padding: 0 16px;">
+      <section style="flex: 6; min-width: 0;">
+        <div style="padding: 0 4px 8px;">
+          <span style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">오늘 할 일</span>
+        </div>
+        <div style="background: var(--surface); border-radius: 14px; padding: 14px; opacity: .55;">
+          <div style="font-size: 14px; font-weight: 600;">수학 함수 30문제</div>
+          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px;">수학 · 25분</div>
+        </div>
+      </section>
+
+      <section style="flex: 4; min-width: 0;">
+        <div style="padding: 0 4px 8px;">
+          <span style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">타임 트래커</span>
+        </div>
+        <div class="tracker-card" id="grid-target">
+          <div class="tt-row"><span class="tt-label">07</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+          <div class="tt-row"><span class="tt-label">08</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+          <div class="tt-row"><span class="tt-label">09</span>
+            <div class="tt-cell" style="background: var(--cat-mint);"></div>
+            <div class="tt-cell" style="background: var(--cat-mint);"></div>
+            <div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div>
+          </div>
+          <div class="tt-row"><span class="tt-label">10</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+          <div class="tt-row"><span class="tt-label">11</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+          <div class="tt-row"><span class="tt-label">12</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+          <div class="tt-row"><span class="tt-label">13</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+          <div class="tt-row"><span class="tt-label">14</span>
+            <div class="tt-cell" style="background: var(--cat-sky);"></div>
+            <div class="tt-cell" style="background: var(--cat-sky);"></div>
+            <div class="tt-cell" style="background: var(--cat-sky);"></div>
+            <div class="tt-cell" style="background: var(--cat-sky);"></div>
+            <div class="tt-cell"></div><div class="tt-cell"></div>
+          </div>
+          <div class="tt-row"><span class="tt-label">15</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+          <div class="tt-row"><span class="tt-label">16</span>
+            <div class="tt-cell" style="background: var(--cat-lavender);"></div>
+            <div class="tt-cell" style="background: var(--cat-lavender);"></div>
+            <div class="tt-cell" style="background: var(--cat-lavender);"></div>
+            <div class="tt-cell" style="background: var(--cat-lavender);"></div>
+            <div class="tt-cell"></div><div class="tt-cell"></div>
+          </div>
+          <div class="tt-row"><span class="tt-label">17</span><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div><div class="tt-cell"></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 스포트라이트 -->
+  <div class="coach-spotlight" style="top: 132px; right: 16px; width: 145px; height: 200px;"></div>
+
+  <!-- 말풍선 -->
+  <div class="coach-bubble left" style="top: 220px; left: 28px;">
+    공부한 시간이<br/>자동으로 채워져요
+  </div>
+
+  <div class="coach-strip">
+    <button class="coach-skip">건너뛰기</button>
+    <span class="coach-progress">3 / 4</span>
+    <a href="./coachmark-4.html" class="coach-next">다음</a>
+  </div>
+
+</div>
+</body>
+</html>

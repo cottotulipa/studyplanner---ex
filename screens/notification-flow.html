@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>알림 User Flow — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  body { background: #F0F2F5; color: #1A1F27; min-height: 100vh; }
+  .doc { max-width: 1480px; margin: 0 auto; padding: 40px 32px 80px; }
+
+  .doc-h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.025em; color: #1A1F27; }
+  .doc-lead { font-size: 14px; color: #6B7684; margin-top: 8px; line-height: 1.55; }
+  .doc-meta { font-size: 12px; color: #B0B8C1; margin-top: 4px; }
+
+  .crumb {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: #fff; font-size: 12px; font-weight: 700; color: #6B7684;
+    margin-bottom: 16px;
+  }
+  .crumb .dot { width: 6px; height: 6px; border-radius: 999px; background: #F59E0B; }
+
+  /* 섹션 헤더 */
+  .sec-h {
+    margin: 56px 0 20px;
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  .sec-h h2 {
+    font-size: 22px; font-weight: 800; color: #1A1F27; letter-spacing: -0.02em;
+  }
+  .sec-h .pill {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    padding: 4px 10px; border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .sec-h .pill.poke { background: rgba(245,158,11,0.16); color: #B45309; }
+  .sec-h .pill.cheer { background: rgba(255,107,129,0.14); color: #C8253D; }
+  .sec-h .desc { font-size: 13px; color: #6B7684; margin-left: 0; }
+
+  /* 플로우 그리드 */
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  .stage {
+    background: #fff; border-radius: 18px;
+    padding: 18px 18px 16px;
+    display: flex; flex-direction: column;
+    box-shadow: 0 1px 2px rgba(15,18,22,0.04);
+    position: relative;
+  }
+  .stage .num {
+    width: 26px; height: 26px; border-radius: 999px;
+    background: #1A1F27; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .stage .role {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    color: #B0B8C1; text-transform: uppercase;
+  }
+  .stage h3 {
+    font-size: 16px; font-weight: 800; letter-spacing: -0.012em;
+    color: #1A1F27; margin-top: 4px;
+  }
+  .stage .meta {
+    font-size: 12px; color: #6B7684; margin-top: 6px; line-height: 1.55;
+  }
+  .stage .meta b { color: #1A1F27; font-weight: 700; }
+  .stage::after {
+    content: '→'; position: absolute;
+    right: -14px; top: 50%; transform: translateY(-50%);
+    font-size: 18px; font-weight: 700; color: #B0B8C1;
+    z-index: 2;
+  }
+  .stage:last-child::after { content: none; }
+
+  /* 와이어프레임 미니 */
+  .wf {
+    margin-top: 14px;
+    background: #F7F8FA; border-radius: 12px;
+    padding: 12px;
+    flex: 1;
+    display: flex; flex-direction: column; gap: 8px;
+    min-height: 180px;
+  }
+  .wf .row { display: flex; align-items: center; gap: 8px; }
+  .wf .av {
+    width: 28px; height: 28px; border-radius: 999px;
+    background: #C8BBE8; flex-shrink: 0;
+  }
+  .wf .av.warm { background: linear-gradient(135deg, #F5C97A, #F59E0B); }
+  .wf .av.pink { background: linear-gradient(135deg, #FFB3C0, #FF6B81); }
+  .wf .av.gray { background: #D1D6DB; }
+  .wf .bar {
+    height: 8px; background: #E5E8EB; border-radius: 999px;
+  }
+  .wf .bar.short { width: 40%; }
+  .wf .bar.mid { width: 70%; }
+  .wf .bar.long { width: 90%; }
+  .wf .bar.dark { background: #1A1F27; opacity: 0.7; }
+  .wf .bar.warm { background: #F59E0B; }
+  .wf .bar.pink { background: #FF6B81; }
+
+  .wf .pill-mini {
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; background: #fff;
+    border: 1px solid #E5E8EB; color: #6B7684;
+    align-self: flex-start;
+  }
+  .wf .pill-mini.warm { background: rgba(245,158,11,0.14); color: #B45309; border: 0; }
+  .wf .pill-mini.pink { background: rgba(255,107,129,0.14); color: #C8253D; border: 0; }
+  .wf .pill-mini.dark { background: #1A1F27; color: #fff; border: 0; }
+
+  .wf .frame-card {
+    background: #fff; border-radius: 10px;
+    padding: 8px 10px; display: flex; gap: 8px;
+    border: 1px solid #E5E8EB;
+  }
+  .wf .frame-card .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+
+  .wf .lock-bg {
+    background: linear-gradient(180deg, #1A1F2A 0%, #0B0D10 100%);
+    border-radius: 10px; padding: 10px;
+    color: #F5F6F8;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .wf .lock-bg .time {
+    font-size: 28px; font-weight: 200; letter-spacing: -0.04em; line-height: 1;
+    text-align: center; padding: 4px 0;
+  }
+  .wf .lock-bg .notif-mini {
+    background: rgba(255,255,255,0.10); border-radius: 10px; padding: 8px;
+    display: flex; gap: 6px; align-items: center;
+    border: 0.5px solid rgba(255,255,255,0.10);
+  }
+  .wf .lock-bg .notif-mini .av { width: 20px; height: 20px; border-radius: 6px; }
+  .wf .lock-bg .notif-mini .text { flex: 1; }
+  .wf .lock-bg .notif-mini .l1 {
+    font-size: 9px; font-weight: 700; opacity: 0.7;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .wf .lock-bg .notif-mini .l2 {
+    font-size: 11px; font-weight: 700; line-height: 1.3; margin-top: 1px;
+  }
+
+  /* 카피 비교 테이블 */
+  .copy-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr 1fr;
+    gap: 0;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15,18,22,0.04);
+  }
+  .copy-grid .h, .copy-grid .c {
+    padding: 14px 16px;
+    border-bottom: 1px solid #F0F2F5;
+    font-size: 13px; line-height: 1.5;
+  }
+  .copy-grid .h {
+    background: #F7F8FA; font-weight: 700; color: #6B7684;
+    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .copy-grid .c.sit { font-weight: 700; color: #1A1F27; background: #FBFCFD; }
+  .copy-grid .c { color: #1A1F27; }
+  .copy-grid .c .tag {
+    display: inline-block; padding: 2px 6px; border-radius: 4px;
+    font-size: 11px; font-weight: 700; background: #FFE9EE; color: #C8253D;
+    margin-right: 4px;
+  }
+  .copy-grid .c .tag.alt { background: rgba(245,158,11,0.14); color: #B45309; }
+  .copy-grid .c .tag.calm { background: #EFF1F4; color: #6B7684; }
+  .copy-grid .row-end .h, .copy-grid .row-end .c { border-bottom: 0; }
+
+  /* 트리거 매트릭스 */
+  .matrix {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .matrix .card {
+    background: #fff; border-radius: 14px; padding: 18px 20px;
+    box-shadow: 0 1px 2px rgba(15,18,22,0.04);
+  }
+  .matrix .card h4 {
+    font-size: 14px; font-weight: 800; color: #1A1F27;
+    margin-bottom: 8px; letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .matrix .card .badge {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .matrix .card .badge.poke { background: rgba(245,158,11,0.14); color: #B45309; }
+  .matrix .card .badge.cheer { background: rgba(255,107,129,0.14); color: #C8253D; }
+  .matrix .card ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  .matrix .card li {
+    font-size: 13px; color: #1A1F27; line-height: 1.55;
+    padding: 6px 0; border-bottom: 1px dashed #EFF1F4;
+    display: flex; gap: 8px;
+  }
+  .matrix .card li:last-child { border-bottom: 0; }
+  .matrix .card li .k {
+    flex-shrink: 0; width: 80px; font-size: 12px; color: #6B7684; font-weight: 600;
+  }
+  .matrix .card li .v { flex: 1; }
+  .matrix .card li .v code {
+    font-family: ui-monospace, monospace; font-size: 11px;
+    background: #F7F8FA; padding: 1px 5px; border-radius: 4px;
+    color: #1A1F27;
+  }
+
+  /* 가드레일 */
+  .guard {
+    background: #fff; border-radius: 14px; padding: 18px 22px;
+    box-shadow: 0 1px 2px rgba(15,18,22,0.04);
+  }
+  .guard h4 {
+    font-size: 13px; font-weight: 700; color: #6B7684;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .guard ul { margin: 0; padding: 0; list-style: none; }
+  .guard li {
+    padding: 8px 0; border-bottom: 1px dashed #EFF1F4;
+    font-size: 13px; color: #1A1F27; line-height: 1.55;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .guard li::before {
+    content: ''; width: 14px; height: 14px; border-radius: 4px;
+    background: #1A1F27; flex-shrink: 0; margin-top: 3px;
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5L20 7'/></svg>");
+            mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5L20 7'/></svg>");
+    -webkit-mask-size: contain; mask-size: contain;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
+  .guard li:last-child { border-bottom: 0; }
+  .guard li b { color: #1A1F27; }
+
+  @media (max-width: 1100px) {
+    .flow { grid-template-columns: 1fr 1fr; }
+    .stage::after { content: none; }
+    .copy-grid { grid-template-columns: 1fr; }
+    .copy-grid .h { display: none; }
+    .copy-grid .c { border-bottom: 1px solid #F0F2F5; }
+    .matrix { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="doc">
+
+  <span class="crumb"><span class="dot"></span>알림 user flow · 콴다 스터디플래너</span>
+  <h1 class="doc-h1">친구 행동 → 알림 → 다시 앱으로</h1>
+  <p class="doc-lead">친구가 나를 <b>찌르기</b>(👉) 또는 <b>응원</b>(❤️) 했을 때, 어떤 트리거에서 어떤 카피로 어디에 노출되는지 한눈에 보는 와이어프레임 + 유저플로우.</p>
+  <p class="doc-meta">v0.1 · 2026-04-29 · Cotton</p>
+
+  <!-- ============== TRIGGER MATRIX ============== -->
+  <div class="sec-h">
+    <h2>1. 언제 발생하나</h2>
+    <span class="desc">두 알림이 발화되는 조건과 송신자/수신자 상태</span>
+  </div>
+
+  <div class="matrix">
+
+    <div class="card">
+      <h4>찌르기 (POKE) <span class="badge poke">amber</span></h4>
+      <ul>
+        <li><span class="k">트리거</span><span class="v">친구가 <code>친구 &gt; 아직 시작 안 함</code> 섹션에서 <code>찌르기</code> 버튼 탭</span></li>
+        <li><span class="k">송신자</span><span class="v">제약 없음 (이미 공부 중이면 더 자연스러움)</span></li>
+        <li><span class="k">수신자</span><span class="v">오늘 누적 학습 시간 = 0분 인 친구</span></li>
+        <li><span class="k">쿨다운</span><span class="v">한 사람당 하루 1회 (스팸 방지)</span></li>
+        <li><span class="k">합산</span><span class="v">5분 내 다수 친구 찌르면 1건으로 묶음</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>응원 (CHEER) <span class="badge cheer">pink</span></h4>
+      <ul>
+        <li><span class="k">트리거</span><span class="v">친구가 <code>친구 &gt; 지금 공부 중 / 오늘 함께</code>에서 <code>응원</code> 버튼 탭</span></li>
+        <li><span class="k">송신자</span><span class="v">제약 없음</span></li>
+        <li><span class="k">수신자</span><span class="v">오늘 1번이라도 타이머 돌린 친구</span></li>
+        <li><span class="k">쿨다운</span><span class="v">한 친구쌍당 30분 내 1회</span></li>
+        <li><span class="k">합산</span><span class="v">3분 윈도우 내 다수 응원 → 스택 1건 (예: "민지, 서연 외 1명")</span></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ============== FLOW A: POKE ============== -->
+  <div class="sec-h">
+    <h2>2. Flow A — 찌르기 받음</h2>
+    <span class="pill poke">POKE</span>
+    <span class="desc">동현(나) · 오늘 0분 · 점심시간 / 송신자 지원이는 이미 30분째 공부 중</span>
+  </div>
+
+  <div class="flow">
+
+    <!-- 1: Trigger -->
+    <div class="stage">
+      <span class="num">1</span>
+      <span class="role">TRIGGER · IN APP (송신자)</span>
+      <h3>지원이가 동현을 찌름</h3>
+      <p class="meta">친구 탭 → "아직 시작 안 함" 섹션에서 동현 카드의 <b>찌르기</b> 탭. 보낸 후 버튼은 "보냄" 상태로 회색.</p>
+      <div class="wf">
+        <span class="pill-mini">친구 &gt; 아직 시작 안 함</span>
+        <div class="row"><div class="av gray"></div><div class="bar mid"></div></div>
+        <div class="row"><div class="av gray"></div><div class="bar long"></div><span class="pill-mini warm">찌르기</span></div>
+        <div class="row"><div class="av gray"></div><div class="bar short"></div></div>
+      </div>
+    </div>
+
+    <!-- 2: Push delivered -->
+    <div class="stage">
+      <span class="num">2</span>
+      <span class="role">PUSH · LOCK SCREEN (수신자)</span>
+      <h3>락스크린 푸시 도착</h3>
+      <p class="meta">앱이 백그라운드일 때 OS 푸시. 화면 켜지면 락스크린 알림 카드. <b>amber 톤</b>으로 응원과 시각 분리.</p>
+      <div class="wf">
+        <div class="lock-bg">
+          <div class="time">12:14</div>
+          <div class="notif-mini">
+            <span class="av warm"></span>
+            <div class="text">
+              <div class="l1">콴다 스터디플래너 · 방금</div>
+              <div class="l2">지원이가 콕 찔렀어요 👉</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3: Tap -->
+    <div class="stage">
+      <span class="num">3</span>
+      <span class="role">USER ACTION</span>
+      <h3>알림 탭하면…</h3>
+      <p class="meta">탭 → 앱 열림 + 딥링크 <code>qanda://study-planner/timer?from=poke</code>. 딥링크 파라미터로 출처 추적.</p>
+      <div class="wf">
+        <span class="pill-mini dark">탭</span>
+        <div class="row"><div class="av warm"></div><div class="bar mid"></div></div>
+        <div class="row"><div class="av warm"></div><div class="bar long"></div></div>
+        <span class="pill-mini">deeplink: timer?from=poke</span>
+      </div>
+    </div>
+
+    <!-- 4: Result -->
+    <div class="stage">
+      <span class="num">4</span>
+      <span class="role">RESULT · IN APP</span>
+      <h3>타이머 화면으로 이동</h3>
+      <p class="meta">기본 카테고리(최근 사용)로 타이머 시작 페이지 진입. 상단에 "지원이가 응원하고 있어요" 토스트 1회 노출.</p>
+      <div class="wf">
+        <span class="pill-mini">타이머 (timer.html)</span>
+        <div class="frame-card">
+          <span class="av warm"></span>
+          <div class="text">
+            <div class="bar dark short"></div>
+            <div class="bar mid"></div>
+          </div>
+        </div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <span class="pill-mini dark">시작 ▶</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============== FLOW B: CHEER ============== -->
+  <div class="sec-h">
+    <h2>3. Flow B — 응원 받음</h2>
+    <span class="pill cheer">CHEER</span>
+    <span class="desc">동현(나) · 25분째 수학 함수 풀이 중 · 친구 3명이 5분 사이에 응원</span>
+  </div>
+
+  <div class="flow">
+
+    <!-- 1 -->
+    <div class="stage">
+      <span class="num">1</span>
+      <span class="role">TRIGGER · IN APP (송신자)</span>
+      <h3>친구 3명이 응원 탭</h3>
+      <p class="meta">친구 탭 → "지금 공부 중"에서 동현이 카드의 <b>응원</b> 탭. 응원에너지 +1씩 적립.</p>
+      <div class="wf">
+        <span class="pill-mini">친구 &gt; 지금 공부 중</span>
+        <div class="row"><div class="av pink"></div><div class="bar long"></div><span class="pill-mini pink">+1</span></div>
+        <div class="row"><div class="av pink"></div><div class="bar mid"></div><span class="pill-mini pink">+1</span></div>
+        <div class="row"><div class="av pink"></div><div class="bar mid"></div><span class="pill-mini pink">+1</span></div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="stage">
+      <span class="num">2</span>
+      <span class="role">PUSH · IN-APP BANNER (수신자)</span>
+      <h3>앱 사용 중이면 인앱 배너</h3>
+      <p class="meta">동현이는 타이머 풀스크린 사용 중 → OS 푸시 대신 분홍 톤 인앱 토스트. <b>3분 윈도우</b>로 묶어 1건만.</p>
+      <div class="wf">
+        <span class="pill-mini">timer-focus 위 토스트</span>
+        <div class="frame-card" style="background: linear-gradient(135deg, #FFE9EE 0%, #FFD9E2 100%); border-color: rgba(255,107,129,0.25);">
+          <span class="av pink"></span>
+          <div class="text">
+            <div class="bar pink short"></div>
+            <div class="bar long"></div>
+          </div>
+        </div>
+        <div style="flex: 1; background: #0F1216; border-radius: 8px; opacity: 0.85;"></div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="stage">
+      <span class="num">3</span>
+      <span class="role">USER ACTION</span>
+      <h3>토스트 탭 또는 닫기</h3>
+      <p class="meta">탭 → 친구 탭 (응원에너지 카드 강조). 닫기 → 풀스크린 타이머 유지. 무반응 → 4초 후 자동 dismiss.</p>
+      <div class="wf">
+        <span class="pill-mini dark">탭</span>
+        <span class="pill-mini">닫기</span>
+        <span class="pill-mini">자동 dismiss · 4s</span>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="stage">
+      <span class="num">4</span>
+      <span class="role">RESULT · IN APP</span>
+      <h3>친구 탭 → 응원에너지 +3</h3>
+      <p class="meta">상단 응원에너지 카드 카운트가 +3 애니메이션. 보낸 사람 3명 아바타가 카드에 잠시 노출 → 사라짐.</p>
+      <div class="wf">
+        <span class="pill-mini">친구 (friends.html)</span>
+        <div class="frame-card" style="background: linear-gradient(135deg, #FFE9EE 0%, #FFD9E2 100%); border-color: rgba(255,107,129,0.25);">
+          <span class="av pink"></span>
+          <div class="text">
+            <div class="bar pink short"></div>
+            <div class="bar mid"></div>
+          </div>
+          <span class="pill-mini pink">+3</span>
+        </div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============== COPY VARIANTS ============== -->
+  <div class="sec-h">
+    <h2>4. 카피 변형 후보</h2>
+    <span class="desc">톤 별로 3개씩 — 발랄 / 정중 / 미니멀. 실제 발화 시 1개 선택 또는 A/B 테스트.</span>
+  </div>
+
+  <div class="copy-grid">
+    <div class="h">상황</div>
+    <div class="h">발랄</div>
+    <div class="h">정중</div>
+    <div class="h">미니멀</div>
+
+    <div class="c sit">
+      <span class="tag alt">POKE</span>
+      찌르기 1건<br/>(첫 번째)
+    </div>
+    <div class="c">"동현이가 콕 찔렀어요 👉<br/>오늘은 시작 안 했네? 같이 시작해볼까?"</div>
+    <div class="c">"동현 님이 안부를 전했어요<br/>오늘도 같이 공부해요"</div>
+    <div class="c">"동현 · 찌르기"</div>
+
+    <div class="c sit">
+      <span class="tag alt">POKE</span>
+      찌르기 누적<br/>(여러 친구)
+    </div>
+    <div class="c">"동현, 지원 외 1명이 찔렀어요!<br/>다들 너 기다리는 중 🙋"</div>
+    <div class="c">"동현 외 2명이 안부를 전했어요"</div>
+    <div class="c">"동현 외 2명 · 찌르기"</div>
+
+    <div class="c sit">
+      <span class="tag alt">POKE</span>
+      찌르기 반복<br/>(같은 친구 2번째 이상)
+    </div>
+    <div class="c">"또 동현이야! 이젠 진짜 시작해야 돼 😅"</div>
+    <div class="c">"동현 님이 한 번 더 안부를 전했어요"</div>
+    <div class="c">"동현 · 찌르기 (2)"</div>
+
+    <div class="c sit">
+      <span class="tag">CHEER</span>
+      응원 1건
+    </div>
+    <div class="c">"민지가 응원했어요 ❤️<br/>'함수 문제집 화이팅!'"</div>
+    <div class="c">"민지 님이 응원을 보냈습니다<br/>+1 응원에너지"</div>
+    <div class="c">"민지 · ❤️ +1"</div>
+
+    <div class="c sit">
+      <span class="tag">CHEER</span>
+      응원 스택<br/>(3분 내 다수)
+    </div>
+    <div class="c">"민지, 서연 외 1명이 응원했어요!<br/>응원에너지 +3 ⚡"</div>
+    <div class="c">"민지 외 2명이 응원을 보냈습니다<br/>+3 응원에너지"</div>
+    <div class="c">"민지 외 2명 · ❤️ +3"</div>
+
+    <div class="c sit row-end">
+      <span class="tag">CHEER</span>
+      응원 임계 도달<br/>(하루 10개+)
+    </div>
+    <div class="c row-end">"오늘만 10개! 인기 폭발 🔥<br/>응원에너지로 회복하기"</div>
+    <div class="c row-end">"오늘 받은 응원에너지가 10개를 넘었어요"</div>
+    <div class="c row-end">"오늘 · ❤️ 10+"</div>
+  </div>
+
+  <!-- ============== GUARDRAILS ============== -->
+  <div class="sec-h">
+    <h2>5. 가드레일</h2>
+    <span class="desc">남용·피로·프라이버시 보호 룰</span>
+  </div>
+
+  <div class="guard">
+    <h4>알림 정책</h4>
+    <ul>
+      <li><b>찌르기 쿨다운</b>: 한 사람이 한 친구를 찌르는 것은 하루 1회. 같은 시간대 일괄 찌르기는 5분 윈도우로 합산.</li>
+      <li><b>응원 합산 윈도우</b>: 3분 내 다수 응원은 1건 푸시로 묶어 노출. 임계 5건 넘으면 추가 알림 보내지 않고 친구탭에 모음.</li>
+      <li><b>비공개 모드</b>: "오늘은 비공개" 토글이 켜진 친구는 찌르기 대상에서 자동 제외. UI에도 노출 안 됨.</li>
+      <li><b>Quiet Hours</b>: 22:30~07:00 사이 발화 알림은 사일런트로 누적, 다음 날 아침 첫 푸시로 합산 발송.</li>
+      <li><b>todo 이름 노출</b>: 푸시 본문에는 카테고리만 표시(예: "수학 공부 중"). 구체 todo 이름은 앱 안에서만 노출 — 프라이버시 보호.</li>
+      <li><b>읽지 않은 알림 뱃지</b>: 친구 탭 우상단 점만, 카운트는 표시 안 함 (피로도 ↓).</li>
+      <li><b>opt-out</b>: 마이 &gt; 알림 설정에서 "찌르기 받기"와 "응원 받기"를 각각 토글.</li>
+    </ul>
+  </div>
+
+  <p style="text-align: center; font-size: 12px; color: #B0B8C1; margin-top: 64px;">
+    실제 알림 화면 미리보기는 <a href="./notifications.html" style="color: #3182F6; font-weight: 700;">notifications.html</a>에서 확인.
+  </p>
+
+</div>
+
+</body>
+</html>

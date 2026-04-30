@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>타이머 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  body { background: #0F1216; }
+  .timer-root {
+    width: 393px; height: 852px; margin: 0 auto;
+    background: #0F1216; color: #F5F6F8;
+    display: flex; flex-direction: column;
+    position: relative; overflow: hidden;
+  }
+  .status-dark {
+    height: 47px; padding: 14px 28px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 16px; font-weight: 600; color: #F5F6F8;
+  }
+  .nav-dark {
+    height: 56px; padding: 0 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-dark .icon-btn { color: #F5F6F8; }
+  .nav-dark .label {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.18em;
+    color: rgba(245,246,248,0.55);
+  }
+
+  .focus-cat {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(200,187,232,0.14);
+    color: #C8BBE8;
+    font-size: 13px; font-weight: 700; letter-spacing: -0.005em;
+  }
+  .focus-cat .dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+
+  .focus-title {
+    font-size: 20px; font-weight: 700; letter-spacing: -0.018em;
+    text-align: center; line-height: 1.35; padding: 0 32px;
+  }
+
+  .ctrl-circle {
+    width: 84px; height: 84px; border-radius: 999px;
+    background: #F5F6F8; color: #0F1216;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; box-shadow: 0 8px 24px rgba(245,246,248,0.18);
+  }
+  .ctrl-circle .icon { background: #0F1216; }
+  .ctrl-side {
+    width: 56px; height: 56px; border-radius: 999px;
+    background: rgba(255,255,255,0.10); color: #F5F6F8;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0;
+  }
+  .ctrl-side .icon { background: #F5F6F8; }
+  .ctrl-label {
+    font-size: 11px; font-weight: 600; color: rgba(245,246,248,0.55);
+    margin-top: 8px;
+  }
+
+  .footer-info {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 28px 36px;
+  }
+  .footer-info .label { font-size: 13px; color: rgba(245,246,248,0.55); font-weight: 500; }
+  .footer-info .value { font-size: 16px; color: #F5F6F8; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.012em; }
+
+  .start-time {
+    font-size: 13px; color: rgba(245,246,248,0.45);
+    font-weight: 500; margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="timer-root">
+
+  <div class="status-dark">
+    <span>9:41</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px;">
+      <svg width="17" height="11" viewBox="0 0 17 11"><path d="M3.5 7.5h2v3h-2zM7 5.5h2v5h-2zM10.5 3h2v7.5h-2zM14 0.5h2v10h-2z" fill="currentColor"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 2.5c2 0 3.7.7 5 2l-1.4 1.4A5 5 0 0 0 8 4.5a5 5 0 0 0-3.6 1.4L3 4.5C4.3 3.2 6 2.5 8 2.5zm0-3c3 0 5.6 1 7.5 3L14 4c-1.6-1.7-3.7-2.5-6-2.5S3.6 2.3 2 4L0.5 2.5c1.9-2 4.5-3 7.5-3z" fill="currentColor"/></svg>
+      <svg width="26" height="11" viewBox="0 0 26 11"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="currentColor" fill="none" opacity="0.4"/><rect x="2" y="2" width="16" height="7" rx="1.4" fill="currentColor"/><rect x="23" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.4"/></svg>
+    </span>
+  </div>
+
+  <header class="nav-dark">
+    <button class="icon-btn"><span class="icon icon-close icon-22"></span></button>
+    <span class="label">FOCUS</span>
+    <button class="icon-btn"><span class="icon icon-more icon-22"></span></button>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px;">
+    <span class="focus-cat"><span class="dot"></span>수학</span>
+    <div class="spacer-16"></div>
+    <div class="focus-title">함수 문제집 p.40~50</div>
+
+    <div class="spacer-64"></div>
+
+    <div class="t-timer">25:42</div>
+    <div class="start-time">오후 8시 23분 시작</div>
+  </main>
+
+  <!-- 컨트롤 -->
+  <div style="display: flex; align-items: center; justify-content: center; gap: 36px; padding: 16px 0;">
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      <button class="ctrl-side"><span class="icon icon-close icon-20"></span></button>
+      <span class="ctrl-label">종료</span>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      <button class="ctrl-circle"><span class="icon icon-pause icon-26"></span></button>
+      <span class="ctrl-label" style="color: #F5F6F8; font-weight: 700;">일시정지</span>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      <button class="ctrl-side"><span class="icon icon-stop icon-20"></span></button>
+      <span class="ctrl-label">멈춤</span>
+    </div>
+  </div>
+
+  <div class="footer-info">
+    <span class="label">오늘 누적</span>
+    <span class="value">2시간 39분</span>
+  </div>
+
+</div>
+</body>
+</html>

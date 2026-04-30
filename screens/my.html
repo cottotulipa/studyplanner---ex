@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>마이 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  /* 프로필 */
+  .profile-card {
+    margin: 4px 20px 20px;
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .avatar-lg {
+    width: 60px; height: 60px; border-radius: 999px;
+    background: var(--cat-lavender);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 22px; font-weight: 800;
+    flex-shrink: 0; letter-spacing: -0.01em;
+  }
+  .profile-name { font-size: 18px; font-weight: 800; letter-spacing: -0.018em; }
+  .profile-name .grade {
+    margin-left: 6px; font-size: 12px; font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-2);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .profile-stats { font-size: 13px; color: var(--text-secondary); margin-top: 4px; font-weight: 500; }
+  .profile-stats .strong { color: var(--text-primary); font-weight: 700; }
+
+  /* 통계 카드 (이번 주) */
+  .stats-card {
+    margin: 0 20px 20px;
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .stats-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .stats-head .title { font-size: 17px; font-weight: 800; letter-spacing: -0.014em; }
+  .stats-head .goal {
+    font-size: 12px; color: var(--text-secondary); font-weight: 600;
+    background: var(--surface-2); padding: 4px 10px; border-radius: 999px;
+  }
+
+  .progress-track {
+    height: 10px; border-radius: 999px;
+    background: var(--surface-2); overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #1A1F27 0%, #3D4350 100%);
+  }
+  .progress-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-top: 8px;
+  }
+  .progress-row .now { font-size: 14px; font-weight: 700; }
+  .progress-row .pct { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+
+  /* 요일 차트 */
+  .day-chart {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    height: 100px; padding: 0 4px;
+    gap: 6px;
+  }
+  .day-col {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .day-bar-track {
+    width: 18px; height: 80px;
+    background: var(--surface-2);
+    border-radius: 999px; position: relative; overflow: hidden;
+  }
+  .day-bar-fill {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: height .25s;
+  }
+  .day-col.today .day-bar-fill { background: var(--accent-blue); }
+  .day-col .day-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+  .day-col.today .day-label { color: var(--accent-blue); font-weight: 800; }
+
+  /* 과목별 막대 */
+  .cat-bars { display: flex; flex-direction: column; gap: 12px; }
+  .cat-bar-row {
+    display: grid; grid-template-columns: 50px 1fr 56px;
+    align-items: center; gap: 10px;
+  }
+  .cat-bar-name {
+    font-size: 13px; font-weight: 600; color: var(--text-primary);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cat-bar-name .dot { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; }
+  .cat-bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 999px; }
+  .cat-bar-time { font-size: 12px; color: var(--text-secondary); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* 화면 모드 (카톡 환경설정 스타일) */
+  .theme-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .theme-card {
+    background: var(--surface-2); border-radius: 12px;
+    padding: 12px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; transition: all .15s;
+    border: 2px solid transparent;
+  }
+  .theme-card.selected {
+    border-color: var(--accent-blue);
+    background: var(--bg);
+  }
+  .theme-preview {
+    width: 100%; aspect-ratio: 9 / 14;
+    border-radius: 6px;
+    position: relative; overflow: hidden;
+  }
+  .theme-preview.light {
+    background: #fff;
+    border: 1px solid var(--hairline);
+  }
+  .theme-preview.dark { background: #0F1216; }
+  .theme-preview.system {
+    background: linear-gradient(120deg, #fff 50%, #0F1216 50%);
+    border: 1px solid var(--hairline);
+  }
+  .theme-preview .pv-bar {
+    position: absolute; top: 8px; left: 6px; right: 6px;
+    height: 4px; border-radius: 2px;
+    background: rgba(0,0,0,0.12);
+  }
+  .theme-preview.dark .pv-bar { background: rgba(255,255,255,0.18); }
+  .theme-preview .pv-line {
+    position: absolute; left: 6px; height: 3px; border-radius: 2px;
+    background: rgba(0,0,0,0.10);
+  }
+  .theme-preview.dark .pv-line { background: rgba(255,255,255,0.14); }
+  .theme-card .theme-label {
+    font-size: 12px; font-weight: 700; color: var(--text-primary);
+  }
+  .theme-card.selected .theme-label { color: var(--accent-blue); }
+
+  /* 글자 크기 슬라이더 */
+  .slider-row {
+    display: grid; grid-template-columns: 24px 1fr 28px;
+    align-items: center; gap: 12px;
+  }
+  .slider-row .ga-min { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+  .slider-row .ga-max { font-size: 22px; font-weight: 600; color: var(--text-secondary); text-align: right; }
+  .slider-track {
+    position: relative; height: 28px;
+    display: flex; align-items: center;
+  }
+  .slider-bar {
+    position: absolute; left: 0; right: 0; height: 4px;
+    background: var(--surface-2); border-radius: 999px;
+  }
+  .slider-fill {
+    position: absolute; left: 0; height: 4px;
+    background: var(--accent-blue); border-radius: 999px;
+    width: 30%;
+  }
+  .slider-thumb {
+    position: absolute; width: 24px; height: 24px;
+    border-radius: 999px; background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    border: 0.5px solid rgba(0,0,0,0.05);
+    left: 30%; transform: translateX(-50%);
+  }
+  .slider-ticks {
+    position: absolute; left: 0; right: 0; top: 50%;
+    transform: translateY(-50%);
+    display: flex; justify-content: space-between;
+    pointer-events: none;
+  }
+  .slider-ticks .tick { width: 2px; height: 10px; background: var(--surface-3); border-radius: 1px; }
+
+  /* 셀 row */
+  .cell-icon-wrap {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .cell-row .title { font-size: 16px; font-weight: 600; letter-spacing: -0.011em; }
+  .cell-row .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root">
+
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="sb-right">
+      <svg width="17" height="11" viewBox="0 0 17 11"><path d="M3.5 7.5h2v3h-2zM7 5.5h2v5h-2zM10.5 3h2v7.5h-2zM14 0.5h2v10h-2z" fill="currentColor"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 2.5c2 0 3.7.7 5 2l-1.4 1.4A5 5 0 0 0 8 4.5a5 5 0 0 0-3.6 1.4L3 4.5C4.3 3.2 6 2.5 8 2.5zm0-3c3 0 5.6 1 7.5 3L14 4c-1.6-1.7-3.7-2.5-6-2.5S3.6 2.3 2 4L0.5 2.5c1.9-2 4.5-3 7.5-3z" fill="currentColor"/></svg>
+      <svg width="26" height="11" viewBox="0 0 26 11"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="currentColor" fill="none" opacity="0.4"/><rect x="2" y="2" width="16" height="7" rx="1.4" fill="currentColor"/><rect x="23" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.4"/></svg>
+    </span>
+  </div>
+
+  <header style="padding: 4px 20px 16px;">
+    <h1 class="t-large-title">마이</h1>
+  </header>
+
+  <main style="flex: 1; overflow-y: auto;">
+
+    <!-- 프로필 -->
+    <div class="profile-card">
+      <div class="avatar-lg">마</div>
+      <div style="flex: 1; min-width: 0;">
+        <div class="profile-name">마티<span class="grade">고2</span></div>
+        <div class="profile-stats">이번 주 <span class="strong">12시간 47분</span></div>
+      </div>
+      <span class="icon icon-chev-right icon-20" style="background: var(--text-tertiary);"></span>
+    </div>
+
+    <!-- 이번 주 학습 -->
+    <div class="stats-card">
+      <div class="stats-head">
+        <div class="title">이번 주 학습</div>
+        <span class="goal">목표 20시간</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-bar" style="width: 64%;"></div>
+      </div>
+      <div class="progress-row">
+        <span class="now">12시간 47분</span>
+        <span class="pct">64%</span>
+      </div>
+
+      <div class="spacer-24"></div>
+
+      <!-- 요일별 -->
+      <div class="day-chart">
+        <div class="day-col"><div class="day-bar-track"><div class="day-bar-fill" style="height: 60%;"></div></div><span class="day-label">월</span></div>
+        <div class="day-col"><div class="day-bar-track"><div class="day-bar-fill" style="height: 80%;"></div></div><span class="day-label">화</span></div>
+        <div class="day-col today"><div class="day-bar-track"><div class="day-bar-fill" style="height: 45%;"></div></div><span class="day-label">수</span></div>
+        <div class="day-col"><div class="day-bar-track"><div class="day-bar-fill" style="height: 0%;"></div></div><span class="day-label">목</span></div>
+        <div class="day-col"><div class="day-bar-track"><div class="day-bar-fill" style="height: 0%;"></div></div><span class="day-label">금</span></div>
+        <div class="day-col"><div class="day-bar-track"><div class="day-bar-fill" style="height: 0%;"></div></div><span class="day-label">토</span></div>
+        <div class="day-col"><div class="day-bar-track"><div class="day-bar-fill" style="height: 0%;"></div></div><span class="day-label">일</span></div>
+      </div>
+
+      <hr class="hr" style="margin: 20px 0;" />
+
+      <!-- 과목별 -->
+      <div class="cat-bars">
+        <div class="cat-bar-row">
+          <span class="cat-bar-name"><span class="dot" style="background: var(--cat-lavender);"></span>수학</span>
+          <span class="cat-bar-track"><span class="cat-bar-fill" style="width: 95%; background: var(--cat-lavender);"></span></span>
+          <span class="cat-bar-time">4h 20m</span>
+        </div>
+        <div class="cat-bar-row">
+          <span class="cat-bar-name"><span class="dot" style="background: var(--cat-sky);"></span>국어</span>
+          <span class="cat-bar-track"><span class="cat-bar-fill" style="width: 70%; background: var(--cat-sky);"></span></span>
+          <span class="cat-bar-time">3h 12m</span>
+        </div>
+        <div class="cat-bar-row">
+          <span class="cat-bar-name"><span class="dot" style="background: var(--cat-mint);"></span>영어</span>
+          <span class="cat-bar-track"><span class="cat-bar-fill" style="width: 55%; background: var(--cat-mint);"></span></span>
+          <span class="cat-bar-time">2h 30m</span>
+        </div>
+        <div class="cat-bar-row">
+          <span class="cat-bar-name"><span class="dot" style="background: var(--cat-peach);"></span>탐구</span>
+          <span class="cat-bar-track"><span class="cat-bar-fill" style="width: 40%; background: var(--cat-peach);"></span></span>
+          <span class="cat-bar-time">1h 50m</span>
+        </div>
+        <div class="cat-bar-row">
+          <span class="cat-bar-name"><span class="dot" style="background: var(--cat-gray);"></span>기타</span>
+          <span class="cat-bar-track"><span class="cat-bar-fill" style="width: 22%; background: var(--cat-gray);"></span></span>
+          <span class="cat-bar-time">55m</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 화면 모드 (카톡 환경설정 스타일) -->
+    <div class="stats-card">
+      <div class="stats-head">
+        <div class="title">화면 모드</div>
+      </div>
+      <div class="theme-grid">
+        <div class="theme-card selected">
+          <div class="theme-preview light">
+            <div class="pv-bar"></div>
+            <div class="pv-line" style="top: 18px; width: 70%;"></div>
+            <div class="pv-line" style="top: 26px; width: 50%;"></div>
+            <div class="pv-line" style="top: 36px; width: 60%;"></div>
+            <div class="pv-line" style="top: 44px; width: 40%;"></div>
+          </div>
+          <div class="theme-label">라이트</div>
+        </div>
+        <div class="theme-card">
+          <div class="theme-preview dark">
+            <div class="pv-bar"></div>
+            <div class="pv-line" style="top: 18px; width: 70%;"></div>
+            <div class="pv-line" style="top: 26px; width: 50%;"></div>
+            <div class="pv-line" style="top: 36px; width: 60%;"></div>
+            <div class="pv-line" style="top: 44px; width: 40%;"></div>
+          </div>
+          <div class="theme-label">다크</div>
+        </div>
+        <div class="theme-card">
+          <div class="theme-preview system">
+            <div class="pv-bar" style="background: linear-gradient(90deg, rgba(0,0,0,0.12) 50%, rgba(255,255,255,0.18) 50%);"></div>
+          </div>
+          <div class="theme-label">시스템 설정</div>
+        </div>
+      </div>
+      <p class="t-caption-1" style="color: var(--text-secondary); margin-top: 12px; line-height: 1.5;">
+        시스템 설정을 선택하면 OS 디스플레이 설정에 따라<br/>자동으로 라이트/다크 모드가 바뀌어요
+      </p>
+    </div>
+
+    <!-- 글자 크기 -->
+    <div class="stats-card">
+      <div class="stats-head">
+        <div class="title">글자 크기</div>
+      </div>
+      <div class="slider-row">
+        <span class="ga-min">가</span>
+        <div class="slider-track">
+          <div class="slider-bar"></div>
+          <div class="slider-fill"></div>
+          <div class="slider-ticks">
+            <span class="tick"></span><span class="tick"></span><span class="tick"></span>
+            <span class="tick"></span><span class="tick"></span><span class="tick"></span>
+            <span class="tick"></span>
+          </div>
+          <div class="slider-thumb"></div>
+        </div>
+        <span class="ga-max">가</span>
+      </div>
+    </div>
+
+    <!-- 알림 / 공개 -->
+    <div class="stats-card" style="padding: 4px 20px;">
+      <div class="cell-row">
+        <span class="cell-icon-wrap" style="background: rgba(245,158,11,0.12); color: var(--warning);">
+          <span class="icon icon-bell icon-18"></span>
+        </span>
+        <div class="cell-text">
+          <div class="title">일정 알림</div>
+          <div class="sub">설정한 시간 10분 전</div>
+        </div>
+        <div class="toggle on" role="switch" aria-checked="true"></div>
+      </div>
+      <div class="cell-row">
+        <span class="cell-icon-wrap" style="background: rgba(11,166,120,0.12); color: var(--success);">
+          <span class="icon icon-heart icon-18"></span>
+        </span>
+        <div class="cell-text">
+          <div class="title">응원에너지 알림</div>
+          <div class="sub">친구가 응원을 보냈을 때</div>
+        </div>
+        <div class="toggle on" role="switch" aria-checked="true"></div>
+      </div>
+      <div class="cell-row">
+        <span class="cell-icon-wrap" style="background: rgba(107,118,132,0.12); color: var(--text-secondary);">
+          <span class="icon icon-lock icon-18"></span>
+        </span>
+        <div class="cell-text">
+          <div class="title">전체 일정 비공개</div>
+          <div class="sub">친구에게 내 일정이 안 보여요</div>
+        </div>
+        <div class="toggle" role="switch" aria-checked="false"></div>
+      </div>
+    </div>
+
+    <!-- 기타 메뉴 -->
+    <div class="stats-card" style="padding: 4px 20px;">
+      <div class="cell-row">
+        <span class="cell-icon-wrap" style="background: rgba(49,130,246,0.12); color: var(--accent-blue);">
+          <span class="icon icon-friends icon-18"></span>
+        </span>
+        <div class="cell-text"><div class="title">친구 관리</div></div>
+        <span class="cell-acc"><span class="icon icon-chev-right icon-18" style="background: var(--text-tertiary);"></span></span>
+      </div>
+      <div class="cell-row">
+        <span class="cell-icon-wrap" style="background: rgba(229,72,77,0.12); color: var(--error);">
+          <span class="icon icon-help icon-18"></span>
+        </span>
+        <div class="cell-text"><div class="title">도움말 / 온보딩 다시 보기</div></div>
+        <span class="cell-acc"><span class="icon icon-chev-right icon-18" style="background: var(--text-tertiary);"></span></span>
+      </div>
+      <div class="cell-row">
+        <span class="cell-icon-wrap" style="background: var(--surface-2); color: var(--text-secondary);">
+          <span class="icon icon-edit icon-18"></span>
+        </span>
+        <div class="cell-text"><div class="title">프로필 수정</div></div>
+        <span class="cell-acc"><span class="icon icon-chev-right icon-18" style="background: var(--text-tertiary);"></span></span>
+      </div>
+    </div>
+
+    <p style="text-align: center; font-size: 11px; color: var(--text-tertiary); margin: 20px 0 4px;">
+      콴다 스터디플래너 · v1.0.0 (Beta)
+    </p>
+
+    <div class="spacer-32"></div>
+  </main>
+
+  <nav class="tab-bar">
+    <a class="tab-item" href="./today.html">
+      <span class="icon icon-today tab-icon"></span>
+      <span class="tab-label">오늘</span>
+    </a>
+    <a class="tab-item" href="./friends.html">
+      <span class="icon icon-friends tab-icon"></span>
+      <span class="tab-label">친구</span>
+    </a>
+    <a class="tab-item" href="./timer.html">
+      <span class="icon icon-timer tab-icon"></span>
+      <span class="tab-label">타이머</span>
+    </a>
+    <a class="tab-item active">
+      <span class="icon icon-my-fill tab-icon"></span>
+      <span class="tab-label">마이</span>
+    </a>
+  </nav>
+
+</div>
+</body>
+</html>

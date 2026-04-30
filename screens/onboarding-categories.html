@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>카테고리 선택 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .step-bar {
+    display: flex; gap: 4px;
+    padding: 8px 20px 16px;
+  }
+  .step-dot {
+    flex: 1; height: 4px; border-radius: 999px;
+    background: var(--surface-2);
+  }
+  .step-dot.active { background: var(--accent); }
+
+  .step-title {
+    font-size: 24px; font-weight: 800; letter-spacing: -0.024em;
+    line-height: 1.32;
+  }
+  .step-sub {
+    margin-top: 8px;
+    font-size: 14px; font-weight: 500;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .cat-grid {
+    margin-top: 20px;
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .cat-tile {
+    background: var(--surface);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 16px 14px;
+    display: flex; align-items: center; gap: 12px;
+    transition: all .15s;
+    cursor: pointer;
+  }
+  .cat-tile.selected {
+    background: var(--bg);
+    border-color: var(--accent);
+  }
+  .cat-tile .ct-color {
+    width: 32px; height: 32px; border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .cat-tile .ct-text { flex: 1; min-width: 0; }
+  .cat-tile .ct-name {
+    font-size: 15px; font-weight: 700; color: var(--text-primary);
+    letter-spacing: -0.011em;
+  }
+  .cat-tile .ct-sub {
+    font-size: 11px; color: var(--text-secondary); margin-top: 2px;
+  }
+  .cat-tile .ct-check {
+    width: 22px; height: 22px; border-radius: 999px;
+    background: var(--surface-2);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .cat-tile.selected .ct-check {
+    background: var(--accent);
+  }
+  .cat-tile.selected .ct-check svg { color: var(--bg); }
+
+  .add-tile {
+    grid-column: span 2;
+    background: transparent;
+    border: 1.5px dashed var(--surface-3);
+    border-radius: 16px;
+    padding: 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    color: var(--text-tertiary);
+    font-size: 14px; font-weight: 600;
+  }
+
+  .nav-back {
+    width: 40px; height: 40px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .skip-btn {
+    font-size: 14px; font-weight: 600; color: var(--text-secondary);
+    padding: 6px 4px;
+  }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root">
+
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="sb-right">
+      <svg width="17" height="11" viewBox="0 0 17 11"><path d="M3.5 7.5h2v3h-2zM7 5.5h2v5h-2zM10.5 3h2v7.5h-2zM14 0.5h2v10h-2z" fill="currentColor"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 2.5c2 0 3.7.7 5 2l-1.4 1.4A5 5 0 0 0 8 4.5a5 5 0 0 0-3.6 1.4L3 4.5C4.3 3.2 6 2.5 8 2.5zm0-3c3 0 5.6 1 7.5 3L14 4c-1.6-1.7-3.7-2.5-6-2.5S3.6 2.3 2 4L0.5 2.5c1.9-2 4.5-3 7.5-3z" fill="currentColor"/></svg>
+      <svg width="26" height="11" viewBox="0 0 26 11"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="currentColor" fill="none" opacity="0.4"/><rect x="2" y="2" width="16" height="7" rx="1.4" fill="currentColor"/><rect x="23" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.4"/></svg>
+    </span>
+  </div>
+
+  <header class="nav-header">
+    <a href="./onboarding-profile.html" class="nav-back"><span class="icon icon-back icon-22"></span></a>
+    <span></span>
+    <a href="./onboarding-push.html" class="skip-btn">건너뛰기</a>
+  </header>
+
+  <div class="step-bar">
+    <span class="step-dot active"></span>
+    <span class="step-dot active"></span>
+    <span class="step-dot"></span>
+  </div>
+
+  <main style="flex: 1; padding: 8px 20px; overflow-y: auto;">
+    <h1 class="step-title">어떤 과목을<br/>관리할까요?</h1>
+    <p class="step-sub">선택한 과목별로 시간이 자동 분류돼요<br/>나중에 마이 탭에서 추가할 수 있어요</p>
+
+    <div class="cat-grid">
+      <button class="cat-tile selected">
+        <div class="ct-color" style="background: var(--cat-sky);"></div>
+        <div class="ct-text">
+          <div class="ct-name">국어</div>
+          <div class="ct-sub">독서, 문학</div>
+        </div>
+        <span class="ct-check">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9 9.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+      <button class="cat-tile selected">
+        <div class="ct-color" style="background: var(--cat-mint);"></div>
+        <div class="ct-text">
+          <div class="ct-name">영어</div>
+          <div class="ct-sub">독해, 단어</div>
+        </div>
+        <span class="ct-check">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9 9.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+      <button class="cat-tile selected">
+        <div class="ct-color" style="background: var(--cat-lavender);"></div>
+        <div class="ct-text">
+          <div class="ct-name">수학</div>
+          <div class="ct-sub">개념, 문제풀이</div>
+        </div>
+        <span class="ct-check">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9 9.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+      <button class="cat-tile selected">
+        <div class="ct-color" style="background: var(--cat-peach);"></div>
+        <div class="ct-text">
+          <div class="ct-name">탐구</div>
+          <div class="ct-sub">사회, 과학</div>
+        </div>
+        <span class="ct-check">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9 9.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+      <button class="cat-tile">
+        <div class="ct-color" style="background: var(--cat-gray);"></div>
+        <div class="ct-text">
+          <div class="ct-name">기타</div>
+          <div class="ct-sub">독서, 자율학습</div>
+        </div>
+        <span class="ct-check"></span>
+      </button>
+      <button class="cat-tile">
+        <div class="ct-color" style="background: var(--cat-coral);"></div>
+        <div class="ct-text">
+          <div class="ct-name">독서</div>
+          <div class="ct-sub">자율 추가</div>
+        </div>
+        <span class="ct-check"></span>
+      </button>
+
+      <button class="add-tile">
+        <span class="icon icon-plus icon-16" style="background: var(--text-tertiary);"></span>새 과목 만들기
+      </button>
+    </div>
+
+    <div class="spacer-32"></div>
+  </main>
+
+  <div style="padding: 12px 20px 24px;">
+    <a href="./onboarding-push.html" class="btn btn-primary full">다음 (4개 선택)</a>
+  </div>
+
+</div>
+</body>
+</html>

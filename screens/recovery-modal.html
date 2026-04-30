@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>회수 모달 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .dialog-overlay {
+    position: absolute; inset: 0;
+    background: rgba(15,18,22,0.55);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .dialog {
+    width: 100%; max-width: 360px;
+    background: var(--bg);
+    border-radius: 24px; padding: 24px 20px 20px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .dlg-illust {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: linear-gradient(135deg, #DCEEFF 0%, #C8DDFF 100%);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .dlg-title {
+    font-size: 20px; font-weight: 800; letter-spacing: -0.022em;
+    line-height: 1.3;
+  }
+  .dlg-sub {
+    font-size: 13px; font-weight: 500; color: var(--text-secondary);
+    margin-top: 6px; line-height: 1.5;
+  }
+
+  .recovery-list {
+    margin-top: 20px;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 4px 14px;
+  }
+  .recovery-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 0;
+  }
+  .recovery-item + .recovery-item { border-top: 1px solid var(--hairline); }
+  .checkbox-sm {
+    width: 22px; height: 22px; border-radius: 999px;
+    border: 1.5px solid var(--text-quaternary);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all .15s;
+  }
+  .checkbox-sm.checked {
+    background: var(--accent); border-color: var(--accent); color: var(--bg);
+  }
+  .checkbox-sm.checked svg { width: 11px; height: 11px; }
+  .recovery-cat {
+    width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0;
+  }
+  .recovery-text {
+    flex: 1; min-width: 0;
+    font-size: 14px; font-weight: 600; color: var(--text-primary);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    letter-spacing: -0.011em;
+  }
+  .recovery-cat-name {
+    font-size: 12px; color: var(--text-secondary); font-weight: 600; flex-shrink: 0;
+  }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root">
+
+  <!-- 배경 (today 살짝) -->
+  <div style="position: absolute; inset: 0; opacity: .25;">
+    <div class="status-bar"><span>9:41</span></div>
+  </div>
+
+  <div class="dialog-overlay">
+    <div class="dialog">
+
+      <div class="dlg-illust">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="11" stroke="#3182F6" stroke-width="2"/>
+          <path d="M14 8v6l4 2.5" stroke="#3182F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h2 class="dlg-title">어제 못다한 일이 있어요</h2>
+      <p class="dlg-sub">선택해서 오늘 일정으로 넣을 수 있어요</p>
+
+      <div class="recovery-list">
+        <div class="recovery-item">
+          <span class="checkbox-sm checked">
+            <svg viewBox="0 0 11 11" fill="none"><path d="M2 5.5L4.5 8 9 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="recovery-cat" style="background: var(--cat-lavender);"></span>
+          <span class="recovery-text">함수 30문제 풀기</span>
+          <span class="recovery-cat-name">수학</span>
+        </div>
+        <div class="recovery-item">
+          <span class="checkbox-sm checked">
+            <svg viewBox="0 0 11 11" fill="none"><path d="M2 5.5L4.5 8 9 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="recovery-cat" style="background: var(--cat-mint);"></span>
+          <span class="recovery-text">단어 20개 외우기</span>
+          <span class="recovery-cat-name">영어</span>
+        </div>
+        <div class="recovery-item">
+          <span class="checkbox-sm checked">
+            <svg viewBox="0 0 11 11" fill="none"><path d="M2 5.5L4.5 8 9 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="recovery-cat" style="background: var(--cat-peach);"></span>
+          <span class="recovery-text">한국사 ch.3 정리</span>
+          <span class="recovery-cat-name">탐구</span>
+        </div>
+        <div class="recovery-item">
+          <span class="checkbox-sm">
+          </span>
+          <span class="recovery-cat" style="background: var(--cat-sky);"></span>
+          <span class="recovery-text" style="color: var(--text-secondary);">독서 지문 5개</span>
+          <span class="recovery-cat-name">국어</span>
+        </div>
+      </div>
+
+      <div class="spacer-20"></div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button class="btn btn-primary full">선택한 3개 오늘로 가져오기</button>
+        <button class="btn btn-ghost full" style="height: 48px;">괜찮아요</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

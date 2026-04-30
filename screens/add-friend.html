@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>친구 추가 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  /* 상단 세그먼트 탭 */
+  .seg-tabs {
+    display: flex; gap: 4px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 4px;
+    margin: 4px 20px 16px;
+  }
+  .seg-tab {
+    flex: 1; height: 40px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 14px; font-weight: 600; color: var(--text-secondary);
+    background: transparent; border: 0;
+    transition: all .15s;
+    letter-spacing: -0.011em;
+  }
+  .seg-tab.active {
+    background: var(--bg); color: var(--text-primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    font-weight: 700;
+  }
+  .seg-tab .badge {
+    background: var(--accent); color: var(--bg);
+    border-radius: 999px;
+    min-width: 18px; height: 18px; padding: 0 5px;
+    font-size: 10px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* 카톡 연동 안내 */
+  .kakao-banner {
+    margin: 0 20px 16px;
+    padding: 14px 16px;
+    background: #FEF6D8;
+    border-radius: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .kakao-banner .k-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: #FEE500;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .kakao-banner .k-icon .icon { background: #3C1E1E; }
+  .kakao-banner .k-text { flex: 1; min-width: 0; }
+  .kakao-banner .k-title { font-size: 13px; font-weight: 700; color: #6B4F1A; letter-spacing: -0.005em; }
+  .kakao-banner .k-sub { font-size: 11px; color: #8C6F35; margin-top: 2px; }
+  .kakao-banner .k-link {
+    color: #6B4F1A; font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* 친구 row */
+  .person-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 20px;
+  }
+  .person-row:active { background: var(--surface); }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .person-body { flex: 1; min-width: 0; }
+  .person-name {
+    font-size: 15px; font-weight: 600; color: var(--text-primary);
+    letter-spacing: -0.012em;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .person-sub {
+    font-size: 12px; color: var(--text-secondary); margin-top: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* 친구 요청 버튼 */
+  .req-btn {
+    height: 32px; padding: 0 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+    border: 0;
+    letter-spacing: -0.005em;
+  }
+  .req-btn.invite { background: var(--accent); color: var(--bg); }
+  .req-btn.pending { background: var(--surface); color: var(--text-tertiary); }
+  .req-btn.accept { background: var(--accent); color: var(--bg); }
+  .req-btn.deny {
+    background: transparent; color: var(--text-secondary);
+    padding: 0 10px;
+  }
+  .req-row { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* 섹션 라벨 */
+  .grp-label {
+    padding: 16px 20px 8px;
+    font-size: 12px; font-weight: 700;
+    color: var(--text-tertiary); letter-spacing: 0;
+    display: flex; align-items: baseline; gap: 6px;
+  }
+  .grp-label .count { color: var(--text-secondary); }
+
+  /* 검색 입력 */
+  .search-wrap {
+    position: relative; margin: 0 20px 12px;
+  }
+  .search-wrap .icon {
+    position: absolute; top: 50%; left: 14px;
+    transform: translateY(-50%);
+    background: var(--text-tertiary);
+  }
+  .search-input {
+    height: 44px; padding: 0 14px 0 42px; border-radius: 12px;
+    background: var(--surface); color: var(--text-primary);
+    font-size: 14px; font-weight: 500; width: 100%;
+    border: 0; outline: none;
+  }
+  .search-input::placeholder { color: var(--text-tertiary); }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root" style="background: rgba(15,18,22,0.45);">
+
+  <div style="position: absolute; inset: 0; background: var(--bg); opacity: .25;"></div>
+
+  <div class="sheet-overlay">
+    <div class="sheet" style="height: 92%;">
+      <div class="sheet-handle"></div>
+
+      <!-- 헤더 -->
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 12px 20px;">
+        <div class="t-title-2">친구 추가</div>
+        <button class="icon-btn"><span class="icon icon-close icon-22"></span></button>
+      </div>
+
+      <!-- 세그먼트 -->
+      <div class="seg-tabs">
+        <button class="seg-tab active">카톡 친구</button>
+        <button class="seg-tab">받은 요청<span class="badge">2</span></button>
+      </div>
+
+      <!-- 본문 (카톡 친구 탭 active) -->
+      <div style="flex: 1; overflow-y: auto;">
+
+        <!-- 카톡 연동 안내 -->
+        <div class="kakao-banner">
+          <span class="k-icon"><span class="icon icon-kakao icon-18"></span></span>
+          <div class="k-text">
+            <div class="k-title">카카오톡 친구 18명을 찾았어요</div>
+            <div class="k-sub">콴다를 쓰는 친구에게 친구 요청을 보낼 수 있어요</div>
+          </div>
+        </div>
+
+        <!-- 검색 -->
+        <div class="search-wrap">
+          <span class="icon icon-search icon-18"></span>
+          <input class="search-input" placeholder="이름으로 검색" />
+        </div>
+
+        <!-- 콴다를 쓰는 친구 -->
+        <div class="grp-label">콴다를 쓰는 친구 <span class="count">5</span></div>
+
+        <div class="person-row">
+          <div class="avatar" style="background: var(--cat-lavender);">민</div>
+          <div class="person-body">
+            <div class="person-name">민지</div>
+            <div class="person-sub">고2 · 이번 주 12h</div>
+          </div>
+          <button class="req-btn invite">+ 친구</button>
+        </div>
+
+        <div class="person-row">
+          <div class="avatar" style="background: var(--cat-mint);">현</div>
+          <div class="person-body">
+            <div class="person-name">현우</div>
+            <div class="person-sub">고2 · 이번 주 8h 30m</div>
+          </div>
+          <button class="req-btn pending">요청됨</button>
+        </div>
+
+        <div class="person-row">
+          <div class="avatar" style="background: var(--cat-sky);">서</div>
+          <div class="person-body">
+            <div class="person-name">서연</div>
+            <div class="person-sub">고1 · 이번 주 6h 12m</div>
+          </div>
+          <button class="req-btn invite">+ 친구</button>
+        </div>
+
+        <div class="person-row">
+          <div class="avatar" style="background: var(--cat-coral);">지</div>
+          <div class="person-body">
+            <div class="person-name">지원</div>
+            <div class="person-sub">고3 · 이번 주 18h</div>
+          </div>
+          <button class="req-btn invite">+ 친구</button>
+        </div>
+
+        <div class="person-row">
+          <div class="avatar" style="background: var(--cat-yellow);">혜</div>
+          <div class="person-body">
+            <div class="person-name">혜진</div>
+            <div class="person-sub">고2 · 이번 주 9h 47m</div>
+          </div>
+          <button class="req-btn invite">+ 친구</button>
+        </div>
+
+        <hr class="hr" style="margin: 12px 20px;" />
+
+        <!-- 콴다 안 쓰는 친구 (카톡 초대) -->
+        <div class="grp-label">아직 콴다를 안 쓰는 친구 <span class="count">13</span></div>
+
+        <div class="person-row">
+          <div class="avatar" style="background: var(--text-tertiary);">유</div>
+          <div class="person-body">
+            <div class="person-name">유나</div>
+            <div class="person-sub">초대장을 보낼 수 있어요</div>
+          </div>
+          <button class="req-btn invite" style="background: #FEE500; color: #3C1E1E;">
+            <span style="display: inline-flex; align-items: center; gap: 4px;">
+              <span class="icon icon-kakao icon-16" style="background: #3C1E1E;"></span>초대
+            </span>
+          </button>
+        </div>
+
+        <div class="person-row">
+          <div class="avatar" style="background: var(--text-tertiary);">동</div>
+          <div class="person-body">
+            <div class="person-name">동현</div>
+            <div class="person-sub">초대장을 보낼 수 있어요</div>
+          </div>
+          <button class="req-btn invite" style="background: #FEE500; color: #3C1E1E;">
+            <span style="display: inline-flex; align-items: center; gap: 4px;">
+              <span class="icon icon-kakao icon-16" style="background: #3C1E1E;"></span>초대
+            </span>
+          </button>
+        </div>
+
+        <div class="person-row">
+          <div class="avatar" style="background: var(--text-tertiary);">은</div>
+          <div class="person-body">
+            <div class="person-name">은지</div>
+            <div class="person-sub">초대장을 보낼 수 있어요</div>
+          </div>
+          <button class="req-btn invite" style="background: #FEE500; color: #3C1E1E;">
+            <span style="display: inline-flex; align-items: center; gap: 4px;">
+              <span class="icon icon-kakao icon-16" style="background: #3C1E1E;"></span>초대
+            </span>
+          </button>
+        </div>
+
+        <div class="spacer-32"></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

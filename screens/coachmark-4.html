@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>코치마크 4/4 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .bg-stub { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; }
+  .day-title { font-size: 26px; font-weight: 800; letter-spacing: -0.024em; }
+  .day-title .dim { color: var(--text-tertiary); font-weight: 700; margin-left: 6px; font-size: 22px; }
+  .day-sub { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-top: 2px; }
+
+  .coach-spotlight {
+    position: absolute; border-radius: 16px;
+    box-shadow: 0 0 0 9999px rgba(15,18,22,0.78);
+    pointer-events: none;
+  }
+  .coach-bubble {
+    position: absolute; max-width: 230px;
+    background: var(--bg); color: var(--text-primary);
+    padding: 14px 16px; border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    font-size: 15px; font-weight: 700; line-height: 1.45; letter-spacing: -0.012em;
+    z-index: 11;
+  }
+  .coach-bubble.down::before {
+    content: ''; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 8px solid transparent; border-right: 8px solid transparent;
+    border-top: 8px solid var(--bg);
+  }
+  .coach-strip {
+    position: absolute; left: 0; right: 0; bottom: 130px;
+    padding: 0 20px; z-index: 12;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .coach-progress { color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .coach-skip { color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 600; background: transparent; border: 0; padding: 8px 12px; }
+  .coach-next { background: #fff; color: var(--text-primary); height: 44px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 700; border: 0; }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root">
+
+  <div class="bg-stub">
+    <div class="status-bar"><span>9:41</span></div>
+    <header style="padding: 4px 20px 16px;">
+      <div class="day-title">4월 29일<span class="dim">수</span></div>
+      <div class="day-sub">오늘 누적 0분</div>
+    </header>
+
+    <div style="flex: 1; padding: 0 20px; opacity: .35;">
+      <div style="font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px;">오늘 할 일</div>
+      <div class="card" style="font-size: 14px;">수학 함수 30문제</div>
+    </div>
+
+    <nav class="tab-bar">
+      <a class="tab-item active">
+        <span class="icon icon-today-fill tab-icon"></span>
+        <span class="tab-label">오늘</span>
+      </a>
+      <a class="tab-item">
+        <span class="icon icon-friends tab-icon"></span>
+        <span class="tab-label">친구</span>
+      </a>
+      <a class="tab-item">
+        <span class="icon icon-timer tab-icon"></span>
+        <span class="tab-label">타이머</span>
+      </a>
+      <a class="tab-item">
+        <span class="icon icon-my tab-icon"></span>
+        <span class="tab-label">마이</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- 스포트라이트 (친구 탭 영역) -->
+  <div class="coach-spotlight" style="bottom: 16px; left: 98px; width: 98px; height: 64px;"></div>
+
+  <!-- 말풍선 -->
+  <div class="coach-bubble down" style="bottom: 100px; left: 50%; transform: translateX(-50%);">
+    친구들과 함께<br/>공부할 수 있어요
+  </div>
+
+  <div class="coach-strip">
+    <button class="coach-skip">건너뛰기</button>
+    <span class="coach-progress">4 / 4</span>
+    <a href="./today-empty.html" class="coach-next">시작하기</a>
+  </div>
+
+</div>
+</body>
+</html>

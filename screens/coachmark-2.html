@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=393, initial-scale=1, viewport-fit=cover" />
+<title>코치마크 2/4 — 콴다 스터디플래너</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .bg-stub { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; }
+  .day-title { font-size: 26px; font-weight: 800; letter-spacing: -0.024em; }
+  .day-title .dim { color: var(--text-tertiary); font-weight: 700; margin-left: 6px; font-size: 22px; }
+  .day-sub { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-top: 2px; }
+
+  .todo-card {
+    position: relative; overflow: hidden;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 13px 14px 13px 20px;
+    display: flex; align-items: center; gap: 12px;
+    margin: 0 16px 8px;
+  }
+  .todo-card::before {
+    content: ''; position: absolute;
+    left: 0; top: 10px; bottom: 10px; width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--cat-color, var(--cat-lavender));
+  }
+  .todo-title { font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: -0.012em; }
+  .todo-meta {
+    font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-top: 3px;
+  }
+  .play-btn {
+    width: 34px; height: 34px; border-radius: 999px;
+    background: var(--accent); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .play-btn .icon { background: var(--bg); }
+
+  .coach-spotlight {
+    position: absolute; border-radius: 999px;
+    box-shadow: 0 0 0 9999px rgba(15,18,22,0.78);
+    pointer-events: none;
+  }
+  .coach-bubble {
+    position: absolute; max-width: 220px;
+    background: var(--bg); color: var(--text-primary);
+    padding: 14px 16px; border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    font-size: 15px; font-weight: 700; line-height: 1.45; letter-spacing: -0.012em;
+    z-index: 11;
+  }
+  .coach-bubble.right::after {
+    content: ''; position: absolute; right: -7px; top: 50%; transform: translateY(-50%);
+    width: 0; height: 0;
+    border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+    border-left: 8px solid var(--bg);
+  }
+
+  .coach-strip {
+    position: absolute; left: 0; right: 0; bottom: 32px;
+    padding: 0 20px; z-index: 12;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .coach-progress { color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .coach-skip {
+    color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 600;
+    background: transparent; border: 0; padding: 8px 12px;
+  }
+  .coach-next {
+    background: #fff; color: var(--text-primary);
+    height: 44px; padding: 0 24px; border-radius: 999px;
+    font-size: 15px; font-weight: 700; border: 0;
+  }
+</style>
+</head>
+<body class="bg-app">
+<div class="screen-root">
+
+  <div class="bg-stub">
+    <div class="status-bar"><span>9:41</span></div>
+    <header style="padding: 4px 20px 16px;">
+      <div class="day-title">4월 29일<span class="dim">수</span></div>
+      <div class="day-sub">오늘 누적 0분</div>
+    </header>
+
+    <div style="padding: 0 4px;">
+      <div style="padding: 0 20px 8px;">
+        <span style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">오늘 할 일</span>
+      </div>
+      <div class="todo-card" style="--cat-color: var(--cat-lavender);">
+        <button class="checkbox" aria-label="완료"></button>
+        <div style="flex: 1; min-width: 0;">
+          <div class="todo-title">수학 함수 30문제</div>
+          <div class="todo-meta">수학 · 0분</div>
+        </div>
+        <button class="play-btn" id="play-target"><span class="icon icon-play icon-16"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 스포트라이트 -->
+  <div class="coach-spotlight" style="top: 144px; right: 22px; width: 50px; height: 50px;"></div>
+
+  <!-- 말풍선 -->
+  <div class="coach-bubble right" style="top: 134px; right: 80px;">
+    ▶ 누르면 타이머가<br/>바로 시작돼요
+  </div>
+
+  <div class="coach-strip">
+    <button class="coach-skip">건너뛰기</button>
+    <span class="coach-progress">2 / 4</span>
+    <a href="./coachmark-3.html" class="coach-next">다음</a>
+  </div>
+
+</div>
+</body>
+</html>
